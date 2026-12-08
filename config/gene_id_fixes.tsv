@@ -1,0 +1,5 @@
+from_id	to_id	symbol	ncbi_name	read	organism_id
+100187828	3045	HBD	hypophosphatemic bone disease	2026-12-01	9606
+100505381	221938	MMD2	Miyoshi muscular dystrophy 2	2026-12-01	9606
+100124696	7006	TEC	transient erythroblastopenia of childhood	2026-12-01	9606
+7795	51072	MEMO1	methylation modifier for class I HLA	2026-12-01	9606

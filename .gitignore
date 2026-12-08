@@ -1,0 +1,60 @@
+# What this repository holds: exactly the files the container image is built from, plus the files a public
+# repository needs. Everything else (the data file, local notes) is ignored.
+#
+# A whitelist: "*" first, then each file let back in. Git does not let a file back in while its folder is still
+# ignored, so each folder is let back in first ("!dir/" then "dir/*").
+
+*
+
+!app/
+app/*
+!app/R/
+app/R/*
+!app/www/
+app/www/*
+!app/www/logo/
+app/www/logo/*
+!app/www/vendor/
+app/www/vendor/*
+!config/
+config/*
+!scripts/
+scripts/*
+!scripts/helpers/
+scripts/helpers/*
+!scripts/phase1_intake/
+scripts/phase1_intake/*
+
+!.dockerignore
+!.gitignore
+!CITATION.cff
+!Dockerfile
+!LICENSE
+!README.md
+!app/app.R
+!app/R/data_access.R
+!app/R/upload.R
+!app/R/views.R
+!app/www/cse_download.js
+!app/www/logo/apple-touch-icon.png
+!app/www/logo/favicon-16.png
+!app/www/logo/favicon-32.png
+!app/www/logo/logo_header.svg
+!app/www/logo/logo_tile.svg
+!app/www/vendor/README.md
+!app/www/vendor/jspdf.umd.min.js
+!app/www/vendor/svg2pdf.umd.min.js
+!config/control_patterns.tsv
+!config/direction_references.tsv
+!config/gene_id_fixes.tsv
+!config/params.yaml
+!config/sign_conventions.tsv
+!config/wording.tsv
+!scripts/helpers/docker_selfcheck.R
+!scripts/helpers/run_summary.R
+!scripts/phase1_intake/directions.R
+!scripts/phase1_intake/read_orcs.R
+
+# never, even if listed above
+**/.DS_Store
+data/

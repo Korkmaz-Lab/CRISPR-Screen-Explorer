@@ -1,0 +1,12 @@
+key	citation	doi
+li2015_mageck_vispr	Li W, et al. Quality control, modeling, and visualization of CRISPR screens with MAGeCK-VISPR. Genome Biol. 2015;16:281.	10.1186/s13059-015-0843-6
+morgens2016_castle	Morgens DW, et al. Systematic comparison of CRISPR/Cas9 and RNAi screens for essential genes. Nat Biotechnol. 2016;34:634-6.	10.1038/nbt.3567
+jost2017_rho	Jost M, et al. Combined CRISPRi/a-based chemical genetic screens reveal that rigosertib is a microtubule-destabilizing agent. Mol Cell. 2017;68:210-223.e6.	10.1016/j.molcel.2017.09.012
+to2019_deltaz	To TL, et al. A compendium of genetic modifiers of mitochondrial dysfunction reveals intra-organelle buffering. Cell. 2019;179:1222-38.	10.1016/j.cell.2019.10.032
+macleod2019_gsc	MacLeod G, et al. Genome-wide CRISPR-Cas9 screens expose genetic vulnerabilities and mechanisms of temozolomide sensitivity in glioblastoma stem cells. Cell Rep. 2019;27:971-86.	10.1016/j.celrep.2019.03.047
+lin2024_cgi	Lin K, et al. A scalable platform for efficient CRISPR-Cas9 chemical-genetic screens of DNA damage-inducing compounds. Sci Rep. 2024;14:2508.	10.1038/s41598-024-51735-y
+sellar2022_gspt1	Sellar RS, et al. Degradation of GSPT1 causes TP53-independent cell death in leukemia while sparing normal hematopoietic stem cells. J Clin Invest. 2022;132:e153514.	10.1172/JCI153514
+vichas2021_rit1	Vichas A, et al. Integrative oncogene-dependency mapping identifies RIT1 vulnerabilities and synergies in lung cancer. Nat Commun. 2021;12:4789.	10.1038/s41467-021-24841-y
+reddy2017_dlbcl	Reddy A, et al. Genetic and functional drivers of diffuse large B cell lymphoma. Cell. 2017;171:481-94.	10.1016/j.cell.2017.09.027
+han2020_spheroids	Han K, et al. CRISPR screens in cancer spheroids identify 3D growth-specific vulnerabilities. Nature. 2020;580:136-41.	10.1038/s41586-020-2099-x
+xu2021_barbeko	Xu P, et al. Genome-wide interrogation of gene functions through base editor screens empowered by barcoded sgRNAs. Nat Biotechnol. 2021;39:1403-13.	10.1038/s41587-021-00944-1

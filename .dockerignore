@@ -1,0 +1,29 @@
+# Build context whitelist for the CRISPR Screen Explorer image.
+#
+# Exclude everything, then let through only what the running app opens. A forgotten line in a list of things to
+# leave out would only make the image bigger without any error; a whitelist cannot.
+#
+# scripts/helpers/docker_selfcheck.R runs inside the build and fails it by name if a required file is missing or a
+# file outside this list got in.
+
+*
+
+# ---- app, settings, wording, citation, reference list ----
+!app
+!config
+!CITATION.cff
+
+# ---- the scripts the app sources ----
+!scripts/helpers/run_summary.R
+!scripts/phase1_intake/read_orcs.R
+!scripts/phase1_intake/directions.R
+!scripts/helpers/docker_selfcheck.R
+
+# ---- the app data file (params app_data.db_file) ----
+!data/processed/orcs_2.0.18_app.sqlite
+
+# ---- last, so no line above can let them back in (Docker lets the last matching line decide) ----
+**/.DS_Store
+**/.Rhistory
+**/.RData
+**/.Rproj.user

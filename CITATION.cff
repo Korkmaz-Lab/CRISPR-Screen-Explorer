@@ -1,0 +1,97 @@
+# How to cite CRISPR Screen Explorer. Read by GitHub's "Cite this repository" button and by citation managers.
+cff-version: 1.2.0
+message: "If you use CRISPR Screen Explorer, please cite it using these metadata, and cite the data sources listed under references."
+title: "CRISPR Screen Explorer"
+abstract: >-
+  A web tool for wet-lab scientists that shows CRISPR screen results from BioGRID ORCS as plain-language summaries,
+  searchable gene tables and plots: each screen in its own terms, with the direction of every hit and where that
+  direction comes from, and each gene across all screens of the release.
+type: software
+license: GPL-3.0-or-later
+repository-code: "https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
+version: "0.1.0"
+date-released: "2026-12-08"
+keywords:
+  - CRISPR screens
+  - BioGRID ORCS
+  - functional genomics
+  - R Shiny
+authors:
+  - given-names: "Arda Burak"
+    family-names: "Karagöz"
+    affiliation: "Graduate School of Health Sciences, Koç University, Istanbul, Türkiye; Koç University Research Center for Translational Medicine (KUTTAM), Istanbul, Türkiye; Functional Genomics Lab, Koç University, School of Medicine, Istanbul, Türkiye"
+    email: "akaragoz25@ku.edu.tr"
+  - given-names: "Gozde"
+    family-names: "Korkmaz"
+    affiliation: "Koç University Research Center for Translational Medicine (KUTTAM), Istanbul, Türkiye; School of Medicine, Koç University, Istanbul, Türkiye; Functional Genomics Lab, Koç University, School of Medicine, Istanbul, Türkiye"
+references:
+  - type: article
+    title: "BioGRID: a general repository for interaction datasets"
+    authors:
+      - family-names: "Stark"
+        given-names: "C"
+      - family-names: "Breitkreutz"
+        given-names: "BJ"
+      - family-names: "Reguly"
+        given-names: "T"
+      - family-names: "Boucher"
+        given-names: "L"
+      - family-names: "Breitkreutz"
+        given-names: "A"
+      - family-names: "Tyers"
+        given-names: "M"
+    journal: "Nucleic Acids Research"
+    year: 2006
+    volume: 34
+    start: "D535"
+    end: "D539"
+    doi: "10.1093/nar/gkj109"
+  - type: data
+    title: "DepMap Public 26Q3"
+    authors:
+      - name: "DepMap, Broad"
+    year: 2026
+    url: "https://depmap.org"
+    license: CC-BY-4.0
+  - type: article
+    title: "The BioGRID database: A comprehensive biomedical resource of curated protein, genetic, and chemical interactions"
+    authors:
+      - family-names: "Oughtred"
+        given-names: "R"
+      - name: "et al."
+    journal: "Protein Science"
+    year: 2021
+    volume: 30
+    start: "187"
+    end: "200"
+    doi: "10.1002/pro.3978"
+  - type: article
+    title: "The present and future of the Cancer Dependency Map"
+    authors:
+      - family-names: "Arafeh"
+        given-names: "R"
+      - family-names: "Shibue"
+        given-names: "T"
+      - family-names: "Dempster"
+        given-names: "JM"
+      - family-names: "Hahn"
+        given-names: "WC"
+      - family-names: "Vazquez"
+        given-names: "F"
+    journal: "Nature Reviews Cancer"
+    year: 2025
+    volume: 25
+    start: "59"
+    end: "73"
+    doi: "10.1038/s41568-024-00763-x"
+  - type: article
+    title: "Chronos: a cell population dynamics model of CRISPR experiments that improves inference of gene fitness effects"
+    authors:
+      - family-names: "Dempster"
+        given-names: "JM"
+      - name: "et al."
+    journal: "Genome Biology"
+    year: 2021
+    volume: 22
+    start: "343"
+    doi: "10.1186/s13059-021-02540-7"

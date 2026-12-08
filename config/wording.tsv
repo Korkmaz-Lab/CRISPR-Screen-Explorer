@@ -1,0 +1,336 @@
+key	applies_to	text
+label_depleted	any	depleted
+label_enriched	any	enriched
+label_not_given	any	direction not given
+meaning_depleted	Knockout	Guides for this gene were less common after selection than in the authors’ comparison sample: cells with the gene knocked out were fewer.
+meaning_depleted	Activation	Guides for this gene were less common after selection than in the authors’ comparison sample: cells with the gene switched on (CRISPRa) were fewer.
+meaning_depleted	Inhibition	Guides for this gene were less common after selection than in the authors’ comparison sample: cells with the gene switched down (CRISPRi) were fewer.
+meaning_enriched	Knockout	Guides for this gene were more common after selection than in the authors’ comparison sample: cells with the gene knocked out were more numerous.
+meaning_enriched	Activation	Guides for this gene were more common after selection than in the authors’ comparison sample: cells with the gene switched on (CRISPRa) were more numerous.
+meaning_enriched	Inhibition	Guides for this gene were more common after selection than in the authors’ comparison sample: cells with the gene switched down (CRISPRi) were more numerous.
+comparison_known	compared filled	Comparison: {compared} ({reference}).
+comparison_unknown	compared empty, signed score	ORCS does not record what this comparison sample was.
+source_screen_design	screen_design	From the screen design ({negative / positive} selection screen).
+source_tested	tested_on_design_screens	From the sign of {score}. For {score} with {method}, the sign agreed with the screen design in other ORCS screens.
+source_paper	method_or_source_paper, signed score	From the sign of {score}, as defined in {reference}.
+source_paper_pair	method_or_source_paper, paired columns	From whichever of {depletion column} / {enrichment column} is smaller, as defined in {reference}.
+source_assumed	assumed_from_score_type	From the sign of {score}, assuming negative = less common. Not checked for {method}.
+source_not_given_unsigned	not_given, no signed score	Direction not given: the score has no sign.
+source_not_given_unchecked	not_given, signed score	Direction not given: the sign’s meaning for {method} is not checked.
+note_design_disagrees	design_score_disagrees	In this screen most hits have a {score} sign opposite to what the screen design implies. The direction shown follows the design; the ORCS screen type may be wrong.
+label_orcs_notes	any	ORCS curators’ note
+cross_screen_count	cross-screen	Hit in {N} of {M} {M|screen|screens} where tested: depleted in {a}, enriched in {b}, direction not given in {c}.
+cross_screen_papers	cross-screen, papers	{N|This hit comes|These hits come} from {P} of {Q} {Q|paper|papers} that tested the gene (several screens of one paper are not independent).
+cross_screen_papers_top	cross-screen, papers	One paper holds {R} of these hit screens: {author}.
+filter_checked_only	cross-screen filter	Only directions from the screen design or a checked source
+note_rows_disagree_hit	gene with several rows in a screen	rows disagree on hit call
+note_rows_disagree_direction	gene with several hit rows in a screen	rows disagree on direction
+source_pair_by_name	method_or_source_paper, paired columns, no reference	From whichever of {depletion column} / {enrichment column} is smaller; the column names say which side is depletion.
+cross_screen_hits_only	cross-screen, hits-only screens	Also listed as a hit in {h} {h|screen|screens} that published only their hits (not counted above: ORCS does not show where these screens tested the gene).
+cross_screen_rows_disagree	cross-screen, repeated rows	In {k} of these screens the gene has several rows that disagree on the hit call.
+upload_refused_other_files	upload refusal	Only the zip file from the BioGRID ORCS website (or the .txt files inside it) can be uploaded. This upload has other files in it.
+upload_refused_paths	upload refusal	This zip has folders or unusual file names inside it, so it is not an unchanged ORCS download.
+upload_refused_size	upload refusal	This upload is larger than the {max_mb} MB the app accepts.
+upload_refused_index	upload refusal	An ORCS download has exactly one index file (its name contains SCREEN_INDEX and ends in .index.tab.txt) that describes every screen in it. This upload has none, more than one, or an index that does not list its screens.
+upload_refused_no_data	upload refusal	This upload has the index file but no screen or matrix file.
+upload_refused_not_orcs	upload refusal	At least one file is not an ORCS screen, matrix or index file (its first line is not an ORCS header).
+upload_note_in_bundle_same	upload note	Screen {id} is the same as in the built-in ORCS release, so the built-in screen is opened.
+upload_note_in_bundle_differs	upload note	Screen {id} is also in the built-in ORCS release, but the uploaded file differs from it. It is shown here as uploaded.
+upload_note_release	upload note	These files are labelled ORCS release {file_release}; the built-in release is {release}.
+upload_note_no_depmap	upload note	No DepMap context for screen {id}: {reason}.
+upload_no_depmap_organism	upload note reason	it is not a Homo sapiens screen
+upload_no_depmap_cell_line	upload note reason	its cell line is not among the cell lines of the built-in release
+upload_refused_malformed	upload refusal	The files look like ORCS files but could not be read (the format may have changed, or a file was edited). Please download the screen again from the ORCS website.
+upload_refused_screens	upload refusal	This matrix holds more than {max_screens} screens. Please download fewer screens at a time.
+upload_refused_session	upload refusal	This browser session already holds the most uploaded screens allowed ({max}). Reload the page to clear earlier uploads, then upload again.
+summary_author	screen summary field	Authors
+summary_pmid	screen summary field	PubMed ID
+summary_screen	screen summary field	ORCS screen ID
+summary_organism	screen summary field	Organism
+not_human_note	screen summary value, non-human screen	DepMap context, hiding common-essential genes and fitness across ORCS screens cover Homo sapiens screens only.
+summary_cell_line	screen summary field	Cell line
+summary_library	screen summary field	Library
+summary_design	screen summary field	Screen design
+summary_condition	screen summary field	Condition
+summary_analysis	screen summary field	Analysis method
+summary_hit_rule	screen summary field	How the authors called hits
+summary_hits	screen summary field	Hits
+summary_hits_value	screen summary value	{n} {n|row|rows} called a hit: {a} depleted, {b} enriched, {c} direction not given
+summary_hits_none	screen summary value	No rows were called hits.
+summary_controls	screen summary field	Rows that are not genes
+summary_controls_value	screen summary value	ORCS lists {parts}; {h} of them {h|is|are} marked as hits in ORCS. They are not genes and are left out of the table, the plots and the counts here.
+summary_controls_value_nohits	screen summary value	ORCS lists {parts}; none is marked as a hit. They are not genes and are left out of the table, the plots and the counts here.
+control_kind_non_targeting	screen summary value	{n} non-targeting control {n|guide|guides} (e.g. “{example}”)
+control_kind_negative_control	screen summary value	{n} negative-control {n|entry|entries} (e.g. “{example}”)
+control_kind_control_guide	screen summary value	{n} control {n|guide|guides} (e.g. “{example}”)
+control_kind_intergenic_cutting	screen summary value	{n} {n|guide|guides} cutting a site with no gene, as a control (e.g. “{example}”)
+control_kind_safe_harbor_cutting	screen summary value	{n} {n|guide|guides} cutting a safe-harbour site, as a control (e.g. “{example}”)
+control_kind_reporter	screen summary value	{n} {n|guide|guides} against a reporter gene that is not in the genome (e.g. “{example}”)
+control_kind_positive_control	screen summary value	{n} positive-control {n|guide|guides} named as such (e.g. “{example}”)
+control_kind_unnamed_row	screen summary value	{n} {n|row|rows} under “{example}” with no gene ID
+summary_id_fix	screen summary field	Gene IDs corrected
+summary_id_fix_value	screen summary value	ORCS lists {symbol} under Entrez ID {from}, an NCBI record named “{name}”, not the gene; shown here as {symbol} (Entrez ID {to}).
+gene_id_fix_note	gene panel	In {n} {n|screen|screens} ORCS lists {symbol} under Entrez ID {from}, an NCBI record named “{name}”, not the gene; those rows are shown here as {symbol}.
+summary_depmap	screen summary field	DepMap cell line
+depmap_unique	screen summary value	matched to DepMap model {model}
+depmap_no_effect_note	screen summary value	DepMap 26Q3 has no CRISPR gene effects for this cell line
+depmap_ambiguous	screen summary value	more than one DepMap model has this cell line name, so none is used
+depmap_none	screen summary value	not found among the DepMap 26Q3 models
+depmap_not_matched	screen summary value	not matched (uploaded screen)
+page_title	page	CRISPR Screen Explorer
+page_release	page title bar	BioGRID ORCS {release}
+page_hint	page, no screen chosen	Search for a screen in the side panel (by screen ID, PubMed ID, author, cell line or drug) and pick it from the list to open it, or start with the example screen. To see one gene across all screens, search for it in the side panel and pick it from the list.
+page_example	button	Example screen ({id})
+page_find_screen	side panel heading	Search for a screen
+page_find_screen_source	side panel, under the heading	Published screens from BioGRID ORCS {release}
+page_find_screen_hint	side panel placeholder	Search {n} screens
+page_find_gene	side panel heading	Search for a gene
+page_find_gene_hint	side panel placeholder	Search {n} genes
+page_upload_hint	side panel help	The zip from the ORCS website’s “Download Screen”, unchanged, or the .txt files inside it. Kept for this session only.
+page_upload_done	upload message	Uploaded: {n} {n|screen|screens}. {n|It is|They are} listed first under “Search for a screen”.
+page_source_bundled	screen list	built-in
+page_source_uploaded	screen list	uploaded, this session
+page_direction_heading	screen view	What “depleted” and “enriched” mean in this screen
+page_genes_heading	screen view	Genes in this screen (hits first)
+page_gene_heading	gene panel	{symbol} (Entrez {id})
+page_gene_here	gene panel	In this screen
+page_gene_not_tested	gene panel	{symbol} has no result in this screen: the screen lists results for {n} genes from its library ({library}), and {symbol} is not one of them.
+page_gene_release_click	gene panel	Click a screen to open it.
+page_about	footer link	About
+page_cite	footer link	Citation
+page_close	modal button	Close
+about_orcs	about the data	Screens and hit calls: BioGRID ORCS release {release}, all Homo sapiens and Mus musculus screens ({n} screens: {h} Homo sapiens, {m} Mus musculus), as published by the authors and curated by BioGRID. Each species is kept apart: the switch at the top of the page shows one species at a time, and a gene is counted only in screens of its own species. The app shows the authors’ own scores and hit calls; it does not recompute them.
+about_depmap	about the data	DepMap context: DepMap {depmap} (CRISPR gene effect, dependency probability and the common-essential gene list). Common-essential genes can be hidden in every Homo sapiens screen; the DepMap tab shows the searched gene across the cell lines that have an ORCS screen, and marks the screen’s own cell line when it matches a DepMap model.
+about_labels	about the data	Direction of a hit: “{dep}” (guides less common after selection than in the authors’ comparison sample), “{enr}” (more common), or “{ng}” (ORCS does not give enough to tell). For each screen the app says where the direction comes from.
+about_names	about the data	Method and score names (for example “MaGeCK Score”) are shown as ORCS lists them.
+about_controls	about the data	Control guides: some screens list control guides as if they were genes (non-targeting guides, negative controls, guides that cut a site with no gene, reporter genes). They are recognised by their names in ORCS, from a reviewed list of naming conventions, and by the gene IDs of two safe-harbour sites (AAVS1, Rosa26). They are left out of tables, plots and counts, and each screen’s summary says how many there were. A control guide that ORCS lists under a real gene’s name or ID cannot be told apart from that gene.
+about_independent	about	CRISPR Screen Explorer is an independent tool. It is not affiliated with or endorsed by BioGRID, BioGRID ORCS or DepMap.
+about_h_data	about	The data
+about_h_reading	about	Reading the results
+about_h_upload	about	Uploads
+about_orcs_terms	about	ORCS data are freely available and provided without any warranty.
+about_depmap_terms	about	DepMap data are released under CC BY 4.0, which requires crediting them (see Citation).
+cite_app_label	how to cite	CRISPR Screen Explorer
+cite_app	how to cite	{authors}. {title}, version {version}. Software, {license}.
+about_upload	about the data	Uploaded files are checked, read into memory for this browser session only and deleted from the server as soon as they are read.
+about_version	about the data	CRISPR Screen Explorer version {version}; app data built {built}.
+about_contact	about the data	Contact: {contact}
+cite_software	how to cite	Software: R, the R packages the app uses (each with the citation it gives for itself), and the JavaScript libraries used for PDF downloads.
+page_gene_not_listed_hits_only	gene panel, hits-only screen	Not among this screen’s hits. This screen published only its hits, so ORCS does not show whether the gene was tested.
+page_plots_heading	screen view	Plots
+value_yes	table value	yes
+value_no	table value	no
+col_id	table column	ID
+col_authors	table column	Authors
+col_cell_line	table column	Cell line
+col_condition	table column	Condition
+col_hits	table column	Hits
+col_source	table column	Source
+col_gene	table column	Gene
+col_entrez	table column	Entrez ID
+col_hit	table column	Hit
+col_direction	table column	Direction
+col_note	table column	Note
+col_rows	table column	Rows for this gene
+col_screen	table column	Screen
+col_library	table column	Library
+page_gene_option	gene search list	{symbol} · Entrez {id}
+about_people	about the data	People and contact
+cite_orcs	how to cite	ORCS asks publications that use its data to cite the original contributing authors (each screen’s publication; its PubMed ID is shown with the screen) and: Stark C, Breitkreutz BJ, Reguly T, Boucher L, Breitkreutz A, Tyers M. BioGRID: a general repository for interaction datasets. Nucleic Acids Res. 2006;34:D535–9. doi:10.1093/nar/gkj109; and the BioGRID database paper that describes ORCS: Oughtred R, Rust J, Chang C, et al. The BioGRID database: a comprehensive biomedical resource of curated protein, genetic, and chemical interactions. Protein Sci. 2021;30:187–200. doi:10.1002/pro.3978
+cite_depmap	how to cite	DepMap, Broad (2026). DepMap Public 26Q3. Dataset. depmap.org; and, as DepMap asks, the DepMap program: Arafeh R, Shibue T, Dempster JM, et al. The present and future of the Cancer Dependency Map. Nat Rev Cancer. 2025;25:59–73. doi:10.1038/s41568-024-00763-x. Gene effects are Chronos estimates: Dempster JM et al. Chronos: a cell population dynamics model of CRISPR experiments that improves inference of gene fitness effects. Genome Biol. 2021;22:343. doi:10.1186/s13059-021-02540-7
+cite_orcs_label	how to cite	BioGRID ORCS
+cite_depmap_label	how to cite	DepMap
+page_summary_heading	screen view	Screen summary
+meaning_depleted	other library	Guides for this gene were less common after selection than in the authors’ comparison sample.
+meaning_enriched	other library	Guides for this gene were more common after selection than in the authors’ comparison sample.
+plot_rank_tab	plots box tab	Rank plot
+rank_reason_signed	rank plot caption	Genes ranked by {score}, the screen’s signed score.
+rank_reason_rule	rank plot caption	Genes ranked by {score}, the score in the authors’ hit rule.
+rank_reason_first	rank plot caption	Genes ranked by {score}, the screen’s first score (ORCS names no other for ranking).
+rank_effect_unusable	rank plot caption	Genes ranked by {other}: the screen’s {score} column holds only values between 0 and 1, which a {score} cannot have (it looks like a p- or q-value), so it is not used as the effect.
+rank_effect_unusable_only	rank plot	No rank plot: the screen’s only score, {score}, holds only values between 0 and 1, which a {score} cannot have (it looks like a p- or q-value).
+plot_ratio_note	rank and volcano plot caption	{score} is a ratio: 1 means no change, below 1 lower and above 1 higher in the selected cells; drawn on a log axis.
+rank_caption_rows	rank plot caption	{n} {n|row|rows} drawn, one dot per row; {m} {m|row has|rows have} no {score} and {m|is|are} not drawn.
+rank_no_values	rank plot	The score this plot ranks by has no values in this screen, so there is no rank plot.
+rank_axis_rank	rank plot axis	Rank
+label_not_hit	plot legend	not a hit
+ess_help	side panel help	Genes essential in nearly all DepMap 26Q3 cell lines ({n}). The gene table marks them in its own column.
+rank_caption_hidden	rank plot caption	{h} DepMap common-essential {h|row is|rows are} hidden (untick “Hide” in the side panel to show them).
+col_common_essential	table column	DepMap common essential
+ess_hide_label	side panel checkbox	Hide DepMap common-essential genes in the plot and the gene table
+rank_caption_gene_hidden	rank plot caption	{symbol} is a DepMap common-essential gene, so it is hidden too.
+table_hidden_note	gene table	{h} DepMap common-essential {h|row is|rows are} hidden (untick “Hide” in the side panel to show them).
+rank_reason_rule_first	rank plot caption	Genes ranked by {score}, the first of the scores in the authors’ hit rule.
+rank_caption_rows_all	rank plot caption	{n} {n|row|rows} drawn, one dot per row.
+plot_volcano_tab	plots box tab	Volcano plot
+volcano_hits_only	volcano plot	This screen published scores only for its {count}. Significant genes alone have no background of unchanged genes to compare with, so no volcano plot is drawn. Its hits are in the gene table below.
+volcano_no_effect	volcano plot	This screen has no signed score (one whose sign gives the direction), so there is no volcano plot. The rank plot shows its scores.
+volcano_effect_unusable	volcano plot	This screen’s {score} column holds only values between 0 and 1, which a {score} cannot have (it looks like a p- or q-value), so it gives no effect or direction and there is no volcano plot. The rank plot shows its scores.
+volcano_shade_depleted	volcano plot caption	Shaded: right of x = {x0}. This negative-selection screen looks only for genes that drop out; that side is shown for context.
+volcano_shade_enriched	volcano plot caption	Shaded: left of x = {x0}. This positive-selection screen looks only for genes that become more common; that side is shown for context.
+volcano_shade_hits	volcano plot caption	{k} {k|hit lies|hits lie} on the shaded side: {k|its|their} sign disagrees with the screen design.
+volcano_no_sig	volcano plot	This screen has no p-value, FDR or q-value column, so there is no volcano plot. The rank plot shows its scores.
+volcano_x	volcano plot caption	x axis: {score}, the screen’s signed score.
+volcano_y_one	volcano plot caption	y axis: −log10 of {score}.
+volcano_y_two	volcano plot caption	y axis: −log10 of {score}; the screen has two {score} columns (one per direction), so each gene shows the smaller one.
+volcano_y_log	volcano plot caption	y axis: {score}, shown as its absolute value (higher = more significant).
+volcano_caption_rows	volcano plot caption	{n} {n|row|rows} drawn, one dot per row; {m} {m|row lacks|rows lack} one of the two scores and {m|is|are} not drawn.
+volcano_caption_capped	volcano plot caption	{k} {k|row has|rows have} {score} = 0, which has no −log10; {k|it is|they are} drawn as triangles at the top.
+volcano_axis_y	volcano plot axis	−log10 {score}
+volcano_unclear	volcano plot	This screen’s significance columns cannot be read safely (for example, most values are 0, or the authors’ hit rule tests them with “=”), so there is no volcano plot. The rank plot shows its scores.
+volcano_y_aslog	volcano plot caption	y axis: {score} as published; the authors’ hit rule or its values show it is already on a −log scale, so it is not logged again (higher = more significant).
+volcano_y_two_larger	volcano plot caption	The screen has two {score} columns (one per direction), so each gene shows the larger one.
+volcano_y_rule_pick	volcano plot caption	The y axis shows {score} because this screen’s hit rule uses it ({other} is also given).
+volcano_caption_capped_two	volcano plot caption	{k} {k|row has|rows have} a smaller {score} of 0, which has no −log10; {k|it is|they are} drawn as triangles at the top.
+volcano_caption_above_one	volcano plot caption	{k} {k|row has|rows have} {score} above 1 as published (a true {score} cannot exceed 1; the values are shown unchanged), so {k|it sits|they sit} just below 0.
+volcano_axis_y_log	volcano plot axis	{score} (−log scale)
+summary_fold_link	screen view	Fold the summary
+plot_depmap_tab	plots box tab	DepMap
+depmap_need_gene	DepMap tab	Search for a gene in the side panel to see how much cells depend on it across DepMap cell lines.
+depmap_no_gene_data	DepMap tab	DepMap 26Q3 has no CRISPR gene effect for this gene.
+depmap_lineage_other	DepMap tab	Other (lineages with fewer than 5 cell lines)
+depmap_hover_effect	DepMap tab	{symbol} gene effect: {effect}
+depmap_hover_screens	DepMap tab	ORCS screens in this cell line: {n}
+depmap_caption	DepMap tab caption	DepMap 26Q3 gene effect of {symbol} in the {n} cell lines that have an ORCS screen (not all of DepMap); median {median}. Chronos gene effect: 0 = typical of non-essential genes (no effect of knockout on proliferation); −1 = median effect of common-essential genes. Dashed lines at 0 and −1. Boxes: the middle half (IQR) of each lineage’s cell lines, line at the median.
+depmap_is_ce	DepMap tab caption	It is a DepMap common-essential gene.
+depmap_this	DepMap tab, above the plot	This screen’s cell line, {cell_line}, is ringed ({symbol} gene effect {effect}, dependency probability {prob}).
+depmap_this_rank	DepMap tab, above the plot	Its gene effect is lower (more negative) than in {pct}% of the other cell lines shown.
+depmap_this_no_effect	DepMap tab, above the plot	This screen’s cell line ({cell_line}) is in DepMap but has no CRISPR gene effects, so it is not shown.
+depmap_this_none	DepMap tab, above the plot	This screen’s cell line ({cell_line}) could not be matched to a DepMap cell line, so it is not marked.
+depmap_axis_x	DepMap tab axis	DepMap gene effect (Chronos)
+depmap_this_no_gene	DepMap tab, above the plot	This screen’s cell line ({cell_line}) is in DepMap, but DepMap has no effect for {symbol} in it, so it is not shown.
+depmap_this_ambiguous	DepMap tab, above the plot	This screen’s cell line ({cell_line}) matches more than one DepMap cell line, so it is not marked.
+depmap_dependent_count	DepMap tab caption	{k} of {n} cell lines {k|depends|depend} on {symbol} (coloured), by DepMap’s convention: a cell line counts as dependent on a gene when DepMap’s dependency probability is above 0.5.
+depmap_hover_prob	DepMap tab	Dependency probability: {prob}
+depmap_prob_missing	DepMap tab	not given
+depmap_axis_left	DepMap tab axis	← Stronger dependency (knockout impairs proliferation)
+depmap_axis_right	DepMap tab axis	Knockout enhances proliferation →
+depmap_legend_dependent	DepMap tab legend	Dependent (DepMap probability > 0.5)
+depmap_legend_other	DepMap tab legend	Not dependent, or probability not given
+download_csv	gene table download menu	CSV (text, comma-separated)
+download_xlsx	gene table download menu	Excel (.xlsx)
+download_plot	plot and gene table download menus	Download
+download_png	plot download menu	PNG (image)
+download_svg	plot download menu	SVG (vector, for Illustrator / Inkscape)
+download_pdf	plot download menu	PDF (vector)
+download_pdf_missing	plot download message	PDF export is not available: the PDF libraries are missing from app/www/vendor/.
+gene_fold_link	gene panel	Fold the gene box
+download_failed	plot download message	The file could not be made. Wait until the plot is drawn, then try again.
+volcano_line_rule	volcano plot	this screen’s hit rule: {score} {op} {cut}
+volcano_caption_line_rule	volcano caption	Dashed lines: x = {x0}, and this screen’s own {score} cut-off, from its hit rule as listed in ORCS ({score} {op} {cut}).
+volcano_caption_line_more	volcano caption	The hit rule combines this cut-off with other conditions, so the line does not separate hits from non-hits exactly.
+volcano_caption_line_differ_none	volcano caption	Dashed line: x = {x0}. The hit rule uses different {score} cut-offs ({cuts}), so no single line marks it.
+volcano_caption_line_unstated	volcano caption	Dashed line: x = {x0}. No significance line: this screen’s hit rule, as listed in ORCS, sets no {score} cut-off; hits are coloured as the authors published them.
+volcano_caption_line_other	volcano caption	Dashed line: x = {x0}. No significance line: the hit rule cuts {other}, not the plotted {score}.
+cite_jspdf	how to cite	James Hall, yWorks GmbH and contributors. jsPDF. MIT licence (includes code under other permissive licences; their notices are kept in the file).
+cite_svg2pdf	how to cite	yWorks GmbH and contributors. svg2pdf.js. MIT licence (includes tslib, 0BSD).
+depmap_not_human	DepMap tab, non-human screen	This is not a Homo sapiens screen, so DepMap’s cell lines (all Homo sapiens) are not shown here.
+ess_not_human	gene table, non-human screen	Not a Homo sapiens screen: the DepMap common-essential list does not apply, so no rows are hidden.
+page_gene_not_human	gene panel, non-human screen	This screen is of an organism whose genes the app does not hold, so the picked gene cannot be looked up in it. Use the gene table’s search box to find a gene of this organism.
+caption_hover_click	plot caption	Hover over a dot for its scores; click it to open the gene.
+caption_hover	plot caption, non-human screen	Hover over a dot for its scores.
+depmap_not_matched_not_human	screen summary value	not matched: not a Homo sapiens screen
+fitness_heading	gene panel	Fitness across ORCS screens
+fitness_sentence_none	gene panel	{symbol} was not tested in any knockout fitness screen other than DepMap’s (CERES).
+fitness_not_tested_head	gene panel	Not tested in:
+fitness_not_available	gene panel	This gene is in none of the bundled release’s knockout fitness screens.
+fitness_caption	gene panel caption	Of the {total} Homo sapiens screens in this app, {n} from {p} papers ({r} of them DepMap’s own, scored with CERES) fit one rule: CRISPR knockout, negative selection, time course, cell proliferation, no added condition, at least {min} genes, and a score with a direction (depleted or enriched). {symbol} has a result in {k} of them, drawn above. Each dot is one screen, placed at the gene’s percentile among that screen’s genes, ranked by the screen’s signed score; one row per paper, and the dark bar marks the paper’s median.
+fitness_axis_x	gene panel	Percentile in the screen
+fitness_hover	gene panel	{author} · screen {id}<br>{cell}<br>percentile {pct}
+fitness_paper_row	gene panel	{author} · {s} {s|screen|screens}
+fitness_reference_row	gene panel	{author} · {s} {s|screen|screens} (CERES, DepMap)
+fitness_pct_format	gene panel	{x} %
+fitness_axis_left	gene panel, fitness tab axis	← More depleted
+fitness_axis_right	gene panel, fitness tab axis	More enriched →
+fitness_hover_click	gene panel, fitness hover	Click to open this screen
+hits_only_count	hits-only screens	{n} hits (of {full} genes tested)
+hits_only_count_nofull	hits-only screens	{n} hits
+rank_hits_only_note	rank plot caption	Only the {count} were published; the other genes have no score in ORCS, so this curve is the extreme end of the screen, not the whole screen.
+rank_hits_only_no_effect	rank plot	This screen published scores only for its {count}, and none of its scores is an effect with a direction, so there is no rank plot. Its hits are in the gene table below.
+rank_hits_only_unusable	rank plot	This screen published scores only for its {count}, and its effect column ({score}) holds only values between 0 and 1, so it cannot be read as an effect and there is no rank plot. Its hits are in the gene table below.
+summary_rule_all	screen summary value	The authors marked every gene they published as significant; ORCS lists only these {n} of the {full} genes tested.
+summary_rule_all_nofull	screen summary value	The authors marked every gene they published as significant; ORCS lists only these {n}.
+summary_rule_column	screen summary value	The authors marked hits in a column of their own table; no score cut-off is given.
+summary_screen_in_paper	screen summary field	Screen in the paper
+summary_screen_in_paper_value	screen summary value	screen {k} of this paper in ORCS (ORCS name {name})
+summary_screen_in_paper_count	screen summary value	; {m} {m|screen|screens} of this paper in this app
+field_source	screen search, matched field	PubMed ID or source
+field_screen_name	screen search, matched field	ORCS name
+field_cell_type	screen search, matched field	cell type
+field_library	screen search, matched field	library
+field_library_type	screen search, matched field	library type
+field_phenotype	screen search, matched field	phenotype
+field_setup	screen search, matched field	setup
+page_browse_screens	side panel link	Browse all screens
+browse_heading	browse window	All screens ({n})
+browse_help	browse window	Sort by a column, search, or filter each column; click a row to open the screen.
+col_cell_type	table column	Cell type
+col_screen_type	table column	Screen type
+col_phenotype	table column	Phenotype
+page_find_screen_help	side panel help	by ID, PubMed ID, author, cell line or type, drug
+page_find_gene_help	side panel help	by symbol, alias or Entrez ID
+gene_tab_hits	gene panel tab	Hits across ORCS screens
+upload_refused_busy	upload refusal	The server holds the most uploaded screens it allows at the moment. Please try again later.
+species_9606	species label	Homo sapiens
+species_10090	species label	Mus musculus
+species_switch	page header, switch label (read by screen readers)	Species shown
+upload_other_species	upload message	{n} {n|screen|screens} of this upload {n|is|are} listed under {species}; use the switch at the top to see {n|it|them}.
+upload_switched_species	upload message	The view switched to {species} to show it.
+col_species	table column	Species
+not_bundled_species_note	screen summary value, non-human screen	The gene search in the side panel covers Homo sapiens and Mus musculus genes only (use the gene table’s search box instead).
+fitness_not_human	gene panel, fitness tab	Fitness across ORCS screens is shown for Homo sapiens genes only: the release has too few Mus musculus knockout fitness screens (5, from 4 papers) to compare a gene across them.
+depmap_not_human_gene	DepMap tab	DepMap holds Homo sapiens cancer cell lines only, so it has no data for a Mus musculus gene.
+copy_link	button, screen summary and gene box	Copy link
+copy_link_done	button note after copying	Link copied
+copy_link_prompt	browser prompt when the clipboard cannot be used	Copy this link:
+copy_link_upload	screen summary, uploaded screen	An uploaded screen cannot be linked: the link opens the species and the gene only.
+link_skip_intro	page note, link not fully opened	Not opened from the link: {parts}.
+link_skip_bad	page note part	{what} (not a valid ID)
+link_skip_not_found	page note part	{what} {value} (not in this release)
+link_skip_species	page note part	{what} {value} (of the other species)
+link_what_species	page note part	species
+link_what_screen	page note part	screen
+link_what_gene	page note part	gene
+page_gene_list	side panel heading	Gene list
+gene_list_placeholder	side panel box	Paste gene symbols, aliases or Entrez IDs
+gene_list_help	side panel help	Up to {cap} genes, one per line or separated by commas or spaces. They are marked in the open screen, and the list stays when another screen of the same species is opened.
+gene_list_go	side panel button	Show list
+gene_list_clear	side panel link	Clear
+list_heading	gene list panel	Gene list in this screen
+list_no_screen	gene list panel	Open a screen to see the gene list in it.
+list_line	gene list panel	{f} of {m} {m|gene|genes} found in this screen; {h} {h|is a hit|are hits} ({dirs}).
+list_line_no_hits	gene list panel	{f} of {m} {m|gene|genes} found in this screen; none is a hit.
+list_none_found	gene list panel	None of the {m} {m|gene was|genes were} found in this screen.
+list_hidden	gene list panel	{k} of them {k|is a DepMap common essential gene|are DepMap common essential genes}, hidden from the plots and the gene table (see the box in the side panel).
+list_group_alias	gene list panel	Found under another name: {items}.
+list_group_same_gene	gene list panel	Entries naming a gene already in the list, counted once: {items}.
+list_group_not_in_screen	gene list panel	Genes this screen does not list: {items}.
+list_group_not_recognised	gene list panel	Entries not recognised: {items}.
+list_group_ambiguous	gene list panel	Entries that fit more than one gene (use the symbol or Entrez ID instead): {items}.
+list_group_over_cap	gene list panel	Entries over the limit, not used: {items}.
+list_repeated	gene list panel	{r} repeated {r|entry was|entries were} counted once.
+list_more	gene list panel	and {n} more
+list_caption	plot caption	Gene list: {k} {k|gene|genes} ringed in purple.
+list_caption_names	plot caption	Names are shown for {n} of them, hits first, then the strongest.
+list_caption_close	plot caption	A gene close to one already named is left unnamed so names do not overlap; hover over its ring to see it.
+list_only	gene table switch	Only genes in the list
+col_in_list	table column	In gene list
+list_legend	plot legend	Gene list
+list_item_with	gene list panel	{name} ({with})
+list_alias_item	gene list panel	{name} → {with}
+list_candidate_id	gene list panel	{symbol}, ID {id}
+list_name_cut	gene list panel	{name}…
+list_unreadable	gene list panel	(an entry with no letters or digits)
+list_cut	gene list panel	The list was longer than {n} characters; only the start was read.
+list_hits_part	gene list panel	{label}: {items}
+list_hits_none	gene list panel	none
+plots_fold_link	screen view	Fold the plots
+list_fold_link	gene list panel	Fold the gene list
+fitness_caption_reference	gene panel caption	Rows marked “CERES, DepMap” are DepMap’s own screens as published in ORCS, scored with CERES.
+fitness_caption_hover	gene panel caption	Hover over a dot for its screen; click it to open that screen in this page.
+page_upload_link	side panel link	Upload a screen from the ORCS website (optional)
+page_upload_explain	side panel help	Not needed for the screens built into this app: all {n} {species} screens of ORCS {release}. An upload is only for a screen from a later ORCS release or of another organism.
+upload_note_in_bundle_same_listed	upload note	Screen {id} is the same as in the built-in ORCS release, so it is not added again; it is among the built-in screens of its species.
+word_and	joining word	and
+page_gene_not_tested_nolib	gene panel	{symbol} has no result in this screen: the screen lists results for {n} genes, and {symbol} is not one of them.
+search_clear	search box clear button	Clear the box

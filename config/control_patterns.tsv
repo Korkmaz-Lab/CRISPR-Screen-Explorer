@@ -1,0 +1,35 @@
+match	pattern	kind	evidence	reference
+symbol	^0$	unnamed_row	"0" with no gene ID (1,000 rows in Jain 2020, Brunello; one row in Dukhovny 2019): not a gene; not called a control guide without proof	
+symbol	^NTC$	non_targeting	Leng 2022	
+symbol	^NTC_new_[0-9]+$	non_targeting	"NTC" = non-targeting control	
+symbol	^synNTC_[0-9]+$	non_targeting	"NTC" = non-targeting control	
+symbol	^NonTargetingControlGuideFor(Human|Mouse)_[0-9]+$	non_targeting	Brunello / Brie naming	
+symbol	^NonTargeting_(Human|Mouse)_[0-9]+$	non_targeting	name says non-targeting	
+symbol	(?i)^Non-?Targeting(_[0-9]+)?$	non_targeting	name says non-targeting (any case)	
+symbol	^NONTARGET_[0-9]+$	non_targeting	name says non-targeting	
+symbol	^Nontarget[0-9]+$	non_targeting	name says non-targeting	
+symbol	^Non_Target_[0-9]+$	non_targeting	name says non-targeting	
+symbol	^NonTarget\.CTRL[0-9]+$	non_targeting	name says non-targeting	Liu 2020, doi:10.1038/s41422-020-0328-3
+symbol	^NO_SITE_[0-9]+$	non_targeting	no target site in the genome (Avana naming); to confirm	
+symbol	^BRDN[0-9]+$	non_targeting	Broad guide IDs in Fu 2019 Brie screens (1152, 1440): 992 / 987 single guides beside 19,664 genes; Brie = 78,637 targeting guides + 1,000 non-targeting (Fu 2019 methods: 78,637 vs 79,632); inferred from counts, not named in the paper	Fu 2019, doi:10.1038/s41556-019-0343-0
+symbol	^SGR[0-9]+\.[0-9]+_XPR[0-9]+\.[0-9]+$	non_targeting	Broad guide IDs in Freeman 2019 Brie screens (1838, 1839): 902 / 976 single guides beside ~19,600 genes; same reasoning as BRDN; inferred from counts	Fu 2019, doi:10.1038/s41556-019-0343-0
+symbol	^negative_control_[0-9]+$	negative_control	name says negative control	
+symbol	^NEG_CONTROL_[0-9]+$	negative_control	name says negative control	
+symbol	^neg[0-9]+$	negative_control	short "neg"; to confirm	
+symbol	^negCon_?[Gg]ene[0-9]+$	negative_control	name says negative control	
+symbol	^controlguide[0-9]+$	control_guide	name says control guide	
+symbol	^Control_[0-9]+$	control_guide	name says control	
+symbol	^CTRL[0-9]+$	control_guide	Liu 2020 Table S1: one guide each, no gene (mouse); human ones to confirm	Liu 2020, doi:10.1038/s41422-020-0328-3
+symbol	^Zhang_[0-9]+$	control_guide	Liu 2020 Table S1: one guide each, no gene (mouse); human ones to confirm	Liu 2020, doi:10.1038/s41422-020-0328-3
+symbol	^DummyGuide_[0-9]+$	control_guide	"dummy" guide; to confirm	
+symbol	^ONE_INTERGENIC_(SITE_)?[0-9]+$	intergenic_cutting	cuts one intergenic site (cutting control)	
+symbol	^INTERGENIC[0-9]+$	intergenic_cutting	intergenic site; to confirm	
+symbol	^MULTIPLE_INTERGENIC_SITES_[0-9]+$	intergenic_cutting	cuts several intergenic sites (Brunello, Soriaga 2025)	
+symbol	^aavs[0-9]+_?[Gg]ene[0-9]+$	safe_harbor_cutting	AAVS1 safe-harbour locus (cutting control)	
+symbol	^Safe_[0-9]+$	safe_harbor_cutting	safe-targeting guides (Hundley 2021, Hoffmann 2020)	
+symbol	(?i)^(LacZ|luciferase|EGFP|GFP|mCherry|RFP)(_[0-9]+)?$	reporter	reporter gene absent from the genome (any case; numbered guides "EGFP_1…" in Wu 2025)	
+symbol	^tetR_[0-9]+$	reporter	guides against the tetR transgene (Wu 2025): not in the genome	
+symbol	^pseudo_[0-9]+$	negative_control	"negative control genes" made from non-targeting guides (Jost 2017 methods, citing Gilbert 2014 and Horlbeck 2016 ScreenProcessing); same count as a genome-wide gene set (16,000)	Jost 2017, doi:10.1016/j.molcel.2017.09.012
+symbol	^posCtrl_RP[LS][0-9]+$	positive_control	named positive controls against ribosomal genes (Wang 2021, MusCK), listed apart from the genes' own rows; counted as controls	
+entrez_id	^17$	safe_harbor_cutting	AAVS1 (Entrez 17), the AAVS1 safe-harbour site: cutting control (human)	
+entrez_id	^14910$	safe_harbor_cutting	Gt(ROSA)26Sor (Entrez 14910), the Rosa26 safe-harbour site: cutting control (mouse, Liu 2020)	Liu 2020, doi:10.1038/s41422-020-0328-3

@@ -1,0 +1,109 @@
+# CRISPR Screen Explorer: settings read by the app and by the scripts that built its data file.
+# Paths are relative to the project root.
+status: draft
+
+project:
+  name: crispr_screen_explorer
+  timezone: Europe/Istanbul
+
+orcs:                           # the BioGRID ORCS release the data file was built from
+  release: "2.0.18"
+  organism_id: 9606             # Homo sapiens
+  organisms: [9606, 10090]      # organisms the data file holds (Homo sapiens, Mus musculus)
+  bundle_file: BIOGRID-ORCS-ALL-homo_sapiens-2.0.18.screens.tar.gz
+  bundle_url: https://downloads.thebiogrid.org/Download/BioGRID-ORCS/Release-Archive/BIOGRID-ORCS-2.0.18/BIOGRID-ORCS-ALL-homo_sapiens-2.0.18.screens.tar.gz
+  missing_value: "-"            # how ORCS writes an empty score column
+  bundle_dir: data/raw/orcs_2.0.18/BIOGRID-ORCS-ALL-homo_sapiens-2.0.18
+  bundle_index: BIOGRID-ORCS-SCREEN_INDEX-2.0.18.index.tab.txt
+  mouse:                        # the Mus musculus screens of the same release
+    organism_id: 10090
+    bundle_file: BIOGRID-ORCS-ALL-mus_musculus-2.0.18.screens.tar.gz
+    bundle_dir: data/raw/orcs_2.0.18/BIOGRID-ORCS-ALL-mus_musculus-2.0.18
+    bundle_index: BIOGRID-ORCS-SCREEN_INDEX-2.0.18.index.tab.txt
+    md5sums: data/raw/orcs_2.0.18/MD5SUMS_extracted_mus_musculus.txt
+
+paths:
+  raw: data/raw
+  examples: data/raw/examples
+  processed: data/processed
+  results: results
+  literature_refs: literature/references.tsv   # this and the next three: the authors' own build only, not in this repository
+  literature_index: literature/INDEX.md
+  literature_pdf: literature/pdf
+  literature_txt: literature/txt
+
+seed: 20261126
+
+depmap:                         # the DepMap release used for common-essential genes and gene effects
+  release: "26Q3"
+  dir: data/raw/depmap_26q3
+  common_essentials: CRISPRInferredCommonEssentials.csv
+  essential_controls: AchillesCommonEssentialControls.csv
+  gene_effect: CRISPRGeneEffect.csv
+  gene_dependency: CRISPRGeneDependency.csv   # probability that a cell line depends on the gene
+  models: Model.csv
+
+app_data:
+  db_file: data/processed/orcs_2.0.18_app.sqlite
+  max_file_gb: 3.0              # largest size the data file may reach
+  sign_conventions: config/sign_conventions.tsv   # score type and method -> which sign means depleted or enriched
+  direction_references: config/direction_references.tsv   # the papers the app cites for a score's direction
+  wording: config/wording.tsv                 # all text the app shows
+  design_agree_share: 0.9       # a screen's own signed score "agrees" with its design if at least this share of hits has the expected sign
+  control_patterns: config/control_patterns.tsv   # names and Entrez IDs of control guides listed as genes
+  gene_id_fixes: config/gene_id_fixes.tsv   # ORCS rows filed under an Entrez record that is not the gene
+
+logo:
+  dir: "app/www/logo"
+  png_sizes:                    # file name: width and height in pixels (browser tab icons; phone home-screen icon)
+    favicon-16.png: 16
+    favicon-32.png: 32
+    apple-touch-icon.png: 180
+  square: ["apple-touch-icon.png"]   # drawn as a full square, no transparent corners (iOS rounds the icon itself)
+
+fitness:                        # a gene across the knockout fitness screens (picked by this rule, not by ID)
+  library_methodology: "Knockout"
+  screen_type: "Negative Selection"
+  setup: "Timecourse"
+  phenotype: "cell proliferation"   # and no condition (a knockout background makes a synthetic-lethality screen)
+  min_genes: 15000              # genome-wide-sized gene list
+  reference_methods: ["CERES"]  # reprocessed by DepMap: each paper shown as its own row, not counted as independent
+docker:                         # the image; the Dockerfile repeats these values (Docker cannot read this file)
+  image: "crispr-screen-explorer"   # image name; the tag is app.version
+  r_version: "4.5.2"            # rocker/r-ver base image
+  cran_snapshot: "2026-11-28"   # Posit Package Manager snapshot date: a rebuild installs the same package versions
+  workdir: "/srv/crispr_screen_explorer"   # project root inside the image (app.R reads it from CSE_ROOT)
+  port: 3838
+  uid: 10001                    # the unprivileged user that runs the app
+release:                        # the public repository and the registry the image is pushed to
+  repository: "https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
+  registry: "ghcr.io/korkmaz-lab"   # image address: registry/docker.image, tags app.version and latest
+app:
+  version: "0.1.0"              # shown in "About"
+  contact: "akaragoz25@ku.edu.tr"   # contact e-mail shown in "About"; empty: no line
+  people:                       # shown in "About" and in CITATION.cff, in this order; affiliations numbered by first use
+    - name: "Arda Burak Karagöz"
+      role: "Development & Analysis"
+      affil: [1, 2, 3]
+    - name: "Assist. Prof. Gozde Korkmaz"
+      role: "Principal Investigator"
+      affil: [2, 3, 4]
+  affiliations:
+    - "Graduate School of Health Sciences, Koç University, Istanbul, Türkiye"
+    - "Koç University Research Center for Translational Medicine (KUTTAM), Istanbul, Türkiye"
+    - "Functional Genomics Lab, Koç University, School of Medicine, Istanbul, Türkiye"
+    - "School of Medicine, Koç University, Istanbul, Türkiye"
+  links:                        # visible text: address (the only links the About window shows)
+    "Lab website": "https://research.ku.edu.tr/korkmazlab/functional-genomics-laboratory/"
+    "Lab on GitHub": "https://github.com/Korkmaz-Lab"
+  example_screens:              # the example link's screen per species (organism ID: screen ID)
+    "9606": 2470                # Patel UA (2025), SBC-5, Epi-Drug library
+    "10090": 1273               # Lawson KA (2020), EMT6 with cytotoxic T cells, mTKO library
+  allow_upload: true            # false: no upload control; the app uses the built-in release only
+  upload_max_mb: 30             # largest upload accepted, unpacked size (20 genome-wide screens as a matrix: 16 MB)
+  upload_max_screens: 20        # most screens one upload may hold (memory grows with screens x genes)
+  upload_max_session_screens: 20   # most uploaded screens one browser session may hold
+  upload_max_server_screens: 100   # most uploaded screens all sessions together may hold (about 5 MB each)
+  gene_list_max: 100            # most names one pasted gene list may hold
+  gene_list_names: 30           # most list genes named in a plot; the rest are ringed only
+  gene_list_max_chars: 20000    # a pasted list is read up to this many characters

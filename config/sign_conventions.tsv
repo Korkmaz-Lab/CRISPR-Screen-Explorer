@@ -1,0 +1,40 @@
+signed_type	analysis	source_id	direction_source	evidence	reference_key	compared
+Beta Score	Differential MAGeCK Beta-scores	*	method_or_source_paper	MAGeCK-MLE: beta < 0 negatively selected (Li 2015)	li2015_mageck_vispr	
+Beta Score	MAGeCK-MLE	*	tested_on_design_screens	sign check: 4 of 4 design screens agree		
+Beta Score	MAGeCK-MLE/EdgeR	*	method_or_source_paper	MAGeCK-MLE: beta < 0 negatively selected (Li 2015)	li2015_mageck_vispr	
+Beta Score	MaGeCK	*	method_or_source_paper	MAGeCK-MLE: beta < 0 negatively selected (Li 2015)	li2015_mageck_vispr	
+CERES score	CERES	*	tested_on_design_screens	sign check: 373 of 373 design screens agree		
+CGI	Differential LFC	*	method_or_source_paper	negative CGI = sensitivity, positive = resistance (Lin 2024)	lin2024_cgi	drug-treated vs. untreated (DMSO) cells
+CRISPR Score (CS)	Differential CRISPR score	*	method_or_source_paper	CRISPR score: essential genes below 0 (Vichas 2021, Reddy 2017)	vichas2021_rit1	
+CRISPR Score (CS)	MaGeCK	*	method_or_source_paper	CRISPR score: essential genes below 0 (Vichas 2021, Reddy 2017)	vichas2021_rit1	
+CRISPR Score (CS)	Mann-Whitney U test	*	method_or_source_paper	CRISPR score: essential genes below 0 (Reddy 2017)	reddy2017_dlbcl	
+CasTLE Effect	CasTLE	*	not_given	sign defined only in supplementary methods; not confirmed here	morgens2016_castle	
+FS (Fitness Score)	ZFCiBAR	*	not_given	sign not stated in Zhu 2019 main text; Xu 2021 not checked	xu2021_barbeko	
+Log2	DESeq2	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2	EdgeR	*	tested_on_design_screens	sign check: 3 of 3 design screens agree		
+Log2	HiTSelect	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2	Kolmogorov-Smirnov	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2	RSA	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2FC	CRISPRBetaBinomial	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2FC	DESeq2	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2FC	EdgeR	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2FC	Etest	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2FC	FDR	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Log2FC	Log2 Fold Change (L2FC)	*	tested_on_design_screens	sign check: 44 of 44 design screens agree		
+Log2FC	MaGeCK	*	tested_on_design_screens	sign check: 161 of 178 design screens agree		
+Log2FC	RSA	*	tested_on_design_screens	sign check: 6 of 6 design screens agree		
+Nscore	EdgeR	*	method_or_source_paper	negative N score = de-enriched in treated cells (Sellar 2022)	sellar2022_gspt1	drug-treated vs. DMSO-treated cells
+Rho (Log2e Treated vs. Untreated)	Log2 Fold Change (L2FC)	*	method_or_source_paper	rho > 0 protects, rho < 0 sensitizes (Jost 2017, after Kampmann 2013)	jost2017_rho	treated vs. untreated cells
+T-score	Phenotype scores based on log2 fold enrichments	*	not_given	Han 2020 T scores are genetic-interaction scores; sign not confirmed	han2020_spheroids	
+Z-score	Delta Z scores	*	not_given	convention differs between papers (To 2019 vs MacLeod 2019); not confirmed	macleod2019_gsc	
+Z-score	Delta Z scores	31730859	method_or_source_paper	To 2019: Delta Z = (Z drug - Z DMSO)/sqrt2; < -2.4 synthetic sick	to2019_deltaz	drug-treated vs. DMSO-treated cells
+Z-score	DrugZ	*	tested_on_design_screens	sign check: 18 of 18 design screens agree		
+Z-score	Log2 Fold Change (L2FC)	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Z-score	MAGeCK-MLE	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Z-score	MAUDE	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Z-score	RNAither	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Z-score	RSA	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+Z-score	Z-score	*	tested_on_design_screens	sign check: 5 of 5 design screens agree		
+Z-score	Z-score based on MAGECK score	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+mean fold change	Log2 Fold Change (L2FC)	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
+mean fold change	MaGeCK	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
