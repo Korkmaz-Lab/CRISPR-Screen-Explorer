@@ -42,6 +42,11 @@ depmap:                         # the DepMap release used for common-essential g
   gene_effect: CRISPRGeneEffect.csv
   gene_dependency: CRISPRGeneDependency.csv   # probability that a cell line depends on the gene
   models: Model.csv
+  codep:                        # co-dependencies, computed in the data build over all cell lines of the gene effect file
+    source: gene_effect
+    per_side: 10                # partners kept per gene and side
+    min_lines: all              # cell lines both genes need a value in ("all": every line of the file)
+    block: 500                  # genes per block of matrix sums (memory only)
 
 app_data:
   db_file: data/processed/orcs_2.0.18_app.sqlite
@@ -79,7 +84,7 @@ release:                        # the public repository and the registry the ima
   repository: "https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
   registry: "ghcr.io/korkmaz-lab"   # image address: registry/docker.image, tags app.version and latest
 app:
-  version: "0.1.0"              # shown in "About"
+  version: "0.2.0"              # shown in "About"
   contact: "akaragoz25@ku.edu.tr"   # contact e-mail shown in "About"; empty: no line
   people:                       # shown in "About" and in CITATION.cff, in this order; affiliations numbered by first use
     - name: "Arda Burak Karagöz"
@@ -99,6 +104,9 @@ app:
   example_screens:              # the example link's screen per species (organism ID: screen ID)
     "9606": 2470                # Patel UA (2025), SBC-5, Epi-Drug library
     "10090": 1273               # Lawson KA (2020), EMT6 with cytotoxic T cells, mTKO library
+  example_genes:                # the example gene per species (organism ID: Entrez ID)
+    "9606": 7157                # TP53
+    "10090": 16451              # Jak1
   allow_upload: true            # false: no upload control; the app uses the built-in release only
   upload_max_mb: 30             # largest upload accepted, unpacked size (20 genome-wide screens as a matrix: 16 MB)
   upload_max_screens: 20        # most screens one upload may hold (memory grows with screens x genes)

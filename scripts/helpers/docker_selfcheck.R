@@ -87,6 +87,7 @@ selfcheck_main <- function(strict = FALSE) {
       con <- e$orcs_open(pr$app_data$db_file)
       on.exit(DBI::dbDisconnect(con), add = TRUE)
       n <- DBI::dbGetQuery(con, "SELECT COUNT(*) n FROM screens")$n
+      if (!"depmap_codep" %in% DBI::dbListTables(con)) stop("no depmap_codep table (rebuild the data file)")
       ref_id <- DBI::dbGetQuery(con, "SELECT MIN(SCREEN_ID) id FROM screens WHERE direction_reference <> ''")$id
       wording <- e$load_wording(pr$app_data$wording); refs <- e$load_references()
       for (id in c(ref_id, 2470L)) {

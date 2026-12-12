@@ -106,6 +106,7 @@ direction_text <- function(screen, con, wording, refs = load_references()) {
   } else if (src == "method_or_source_paper") .fill(w("source_paper"), vals)
   else if (src == "assumed_from_score_type") .fill(w("source_assumed"), vals)
   else if (cls == "unknown") w("source_not_given_unsigned")
+  else if (nrow(cv)) .fill(w(if (nzchar(vals$reference)) "source_not_given_reviewed_ref" else "source_not_given_reviewed"), vals)
   else .fill(w("source_not_given_unchecked"), vals)
 
   comparison <- if (cls %in% c("per_gene_signed", "per_gene_columns") && src != "not_given") {

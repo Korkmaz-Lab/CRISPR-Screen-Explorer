@@ -8,15 +8,15 @@
 # Run the published image:
 #   docker run --pull always --rm -p 3838:3838 ghcr.io/korkmaz-lab/crispr-screen-explorer:latest   ->  http://localhost:3838
 # Build it (needs data/processed/orcs_2.0.18_app.sqlite, which is distributed only inside the published image):
-#   docker build -t crispr-screen-explorer:0.1.0 .
-#   docker run --rm -p 3838:3838 crispr-screen-explorer:0.1.0
+#   docker build -t crispr-screen-explorer:0.2.0 .
+#   docker run --rm -p 3838:3838 crispr-screen-explorer:0.2.0
 
 # The R version the app is developed and tested on.
 FROM rocker/r-ver:4.5.2
 
 LABEL org.opencontainers.image.title="CRISPR Screen Explorer" \
       org.opencontainers.image.description="BioGRID ORCS CRISPR screens with DepMap context, for wet-lab scientists (independent tool)" \
-      org.opencontainers.image.version="0.1.0" \
+      org.opencontainers.image.version="0.2.0" \
       org.opencontainers.image.licenses="GPL-3.0-or-later" \
       org.opencontainers.image.source="https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
 

@@ -218,30 +218,88 @@ gene_in_screen <- function(screen, identifier_id) {
 
 gene_overview <- function(con, identifier_id, wording) {
   w <- .wtext(wording)
-  key <- dbGetQuery(con, "SELECT gene_key FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?",
-                    params = list(as.character(identifier_id)))$gene_key
+  gi <- dbGetQuery(con, "SELECT gene_key, symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?",
+                   params = list(as.character(identifier_id)))
+  key <- gi$gene_key
   if (length(key) != 1) stop("no Entrez gene ", identifier_id, " in the bundled release")
+  sym <- if (.present(gi$symbol[1])) gi$symbol[1] else as.character(identifier_id)
   rows <- gene_across_screens(con, key)
   nm <- hit_n_of_m(rows)
-  text <- .fill(w("cross_screen_count"), list(N = nm$N, M = nm$M, a = nm$depleted, b = nm$enriched, c = nm$not_given))
+  count_text <- .fill(w("cross_screen_count"), list(N = nm$N, M = nm$M, a = nm$depleted, b = nm$enriched, c = nm$not_given))
+  notes <- character()
   if (nm$N > 0) {
-    text <- paste(text, .fill(w("cross_screen_papers"), list(N = nm$N, P = nm$papers_hit, Q = nm$papers_tested)))
+    pk <- if (nm$N == 1) "cross_screen_papers_one_hit" else if (nm$papers_hit == 1) "cross_screen_papers_one_paper" else "cross_screen_papers"
+    notes <- c(notes, .fill(w(pk), list(N = nm$N, P = nm$papers_hit, Q = nm$papers_tested, symbol = sym)))
+    if (nm$papers_hit < nm$N) notes <- c(notes, w("cross_screen_papers_shared"))
     if (nm$papers_hit > 1 && nm$top_paper_hits > 1 && !nm$top_paper_tied) {
       au <- dbGetQuery(con, "SELECT MIN(AUTHOR) AS a FROM screens WHERE SOURCE_ID = ?", params = list(nm$top_paper))$a
-      text <- paste(text, .fill(w("cross_screen_papers_top"), list(R = nm$top_paper_hits, author = au)))
+      notes <- c(notes, .fill(w("cross_screen_papers_top"), list(R = nm$top_paper_hits, author = au)))
     }
   }
-  if (nm$screens_rows_disagree > 0) text <- paste(text, .fill(w("cross_screen_rows_disagree"), list(k = nm$screens_rows_disagree)))
-  if (nm$hits_only_hits > 0) text <- paste(text, .fill(w("cross_screen_hits_only"), list(h = nm$hits_only_hits)))
+  if (nm$screens_rows_disagree > 0) notes <- c(notes, .fill(w("cross_screen_rows_disagree"), list(k = nm$screens_rows_disagree, symbol = sym)))
+  if (nm$hits_only_hits > 0) notes <- c(notes, .fill(w("cross_screen_hits_only"), list(h = nm$hits_only_hits)))
   fx <- gene_id_fixes(con, identifier_id)
-  for (i in seq_len(nrow(fx))) text <- paste(text, .fill(w("gene_id_fix_note"),
+  for (i in seq_len(nrow(fx))) notes <- c(notes, .fill(w("gene_id_fix_note"),
     list(n = fx$screens[i], symbol = fx$symbol[i], from = fx$from_id[i], name = fx$ncbi_name[i])))
-  info <- as.data.table(dbGetQuery(con, "SELECT SCREEN_ID AS screen_id, AUTHOR FROM screens"))
+  info <- as.data.table(dbGetQuery(con, paste("SELECT s.SCREEN_ID AS screen_id, s.AUTHOR, s.CELL_TYPE, s.CONDITION_NAME, d.lineage",
+    "FROM screens s LEFT JOIN depmap_models d ON d.model_id = s.depmap_model_id AND s.depmap_match = 'unique'")))
   scr <- merge(rows, info, by = "screen_id", all.x = TRUE, sort = FALSE)
   scr[, direction_label := direction_label(hit, direction, wording)]
   scr[, note := fifelse(rows_disagree_hit, w("note_rows_disagree_hit"), fifelse(rows_disagree_direction %in% TRUE, w("note_rows_disagree_direction"), ""))]
   setorderv(scr, c("hit", "screen_id"), order = c(-1L, 1L))
-  list(n_of_m = nm, text = text, screens = scr[])
+  list(n_of_m = nm, text = paste(c(count_text, notes), collapse = " "), count_text = count_text, notes = notes, screens = scr[], symbol = sym)
+}
+
+gene_screen_table <- function(screens, wording, human = TRUE) {
+  w <- .wtext(wording); s <- screens
+  txt <- function(x) fifelse(is.na(x) | x %in% c("-", ""), "", as.character(x))
+  out <- data.table(screen = s$screen_id, authors = txt(s$AUTHOR), cell_line = txt(s$CELL_LINE),
+                    tissue = factor(s$lineage), cell_type = txt(s$CELL_TYPE),
+                    library = txt(s$LIBRARY_METHODOLOGY),
+                    screen_type = txt(s$SCREEN_TYPE), phenotype = txt(s$PHENOTYPE), condition = txt(s$CONDITION_NAME),
+                    hit = fifelse(s$hit, w("value_yes"), w("value_no")), direction = s$direction_label, note = s$note)
+  if (!human) out[, tissue := NULL]
+  for (col in c("condition", "note")) if (!any(nzchar(out[[col]]) & !is.na(out[[col]]))) out[, (col) := NULL]
+  keys <- c(screen = "col_orcs_screen_id", authors = "col_authors", cell_line = "col_cell_line", tissue = "col_tissue_depmap",
+            cell_type = "col_cell_type_orcs", library = "col_library", screen_type = "col_screen_type", phenotype = "col_phenotype",
+            condition = "col_condition", hit = "col_hit", direction = "col_direction", note = "col_note")
+  setnames(out, names(out), vapply(keys[names(out)], w, ""))[]
+}
+
+gene_summary <- function(con, gene, n_of_m, wording, essentials = character(), human = TRUE) {
+  w <- .wtext(wording); nm <- n_of_m
+  parts <- data.table(group = c("depleted", "enriched", "not_given"), n = c(nm$depleted, nm$enriched, nm$not_given))
+  parts[, label := vapply(paste0("label_", group), w, "", USE.NAMES = FALSE)]
+  x <- if (nm$M > 0) 100 * nm$N / nm$M else 0
+  line <- .fill(w("gene_hits_line"), list(N = nm$N, M = nm$M, pct = if (x > 0 && x < 1) "<1" else as.character(round(x))))
+  facts <- character()
+  if (human) { p <- depmap_gene_effects(con, gene)
+    if (nrow(p)) facts <- c(facts, w(if (as.character(gene) %in% essentials) "gene_fact_ce_yes" else "gene_fact_ce_no"),
+                            .fill(w("gene_fact_depmap_median"), list(median = .num(signif(stats::median(p$effect), 3)), n = nrow(p)))) }
+  list(parts = parts[], N = nm$N, M = nm$M, line = line, facts = facts)
+}
+
+codep_view <- function(con, gene, wording, depmap) {
+  w <- .wtext(wording); gene <- as.character(gene)
+  sym <- dbGetQuery(con, "SELECT symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ? LIMIT 1", params = list(gene))$symbol
+  sym <- if (length(sym) && .present(sym[1])) sym[1] else gene
+  x <- as.data.table(dbGetQuery(con, "SELECT partner_id, partner_symbol, side, rank, r, n_lines FROM depmap_codep WHERE gene_id = ? ORDER BY side, rank", params = list(gene)))
+  if (!nrow(x)) return(list(available = FALSE))
+  gi <- as.data.table(dbGetQuery(con, sprintf("SELECT identifier_id AS partner_id, symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE'
+    AND organism_id = 9606 AND control = 0 AND identifier_id IN (%s)", paste0("'", unique(x$partner_id), "'", collapse = ","))))
+  gi <- unique(gi, by = "partner_id")
+  x <- merge(x, gi, by = "partner_id", all.x = TRUE, sort = FALSE)
+  x[, in_app := !is.na(symbol)][is.na(symbol) | !nzchar(symbol), symbol := partner_symbol]
+  x[is.na(symbol) | !nzchar(symbol), symbol := vapply(partner_id, function(i) .fill(w("gene_card_entrez"), list(id = i)), "")]
+  side <- function(s) x[side == s][order(rank), .(partner_id, symbol, r, in_app)]
+  list(available = TRUE, symbol = sym, same = side("same"), opposite = side("opposite"),
+       caption = .fill(w("codep_caption"), list(n = max(x$n_lines), depmap = depmap)))
+}
+
+tab_title <- function(symbol, screen_id, wording) {
+  w <- .wtext(wording)
+  paste(c(if (length(symbol) && .present(symbol)) symbol, if (length(screen_id) && !is.na(screen_id[1])) .fill(w("tab_title_screen"), list(id = screen_id[1])),
+          w("page_title")), collapse = " \u00b7 ")
 }
 
 SOFTWARE_PKGS <- c("shiny", "bslib", "DT", "plotly", "data.table", "DBI", "RSQLite", "yaml", "writexl", "htmltools")
@@ -330,11 +388,14 @@ about_content <- function(wording, release, n_screens, depmap, app_params, allow
     h$p(w("about_independent")),
     h$h6(class = "fw-bold mt-3", w("about_h_data")),
     h$p(.sci(.fill(w("about_orcs"), list(release = release, n = sum(n_screens), h = .ns(n_screens, "9606"), m = .ns(n_screens, "10090"))), wording)), h$p(w("about_orcs_terms")),
-    h$p(.sci(.fill(w("about_depmap"), list(depmap = depmap)), wording)), h$p(w("about_depmap_terms")),
+    h$p(.sci(.fill(w("about_depmap"), list(depmap = depmap)), wording)), h$p(w("about_codep")), h$p(w("about_depmap_terms")),
+    h$h6(class = "fw-bold mt-3", w("about_h_orcs_diff")),
+    h$p(w("about_diff_intro")),
+    h$ul(lapply(c("direction", "controls", "ids", "repeated", "added"), function(k)
+      h$li(h$strong(w(paste0("about_diff_l_", k))), " ", w(if (k == "controls") "about_controls" else paste0("about_diff_", k))))),
     h$h6(class = "fw-bold mt-3", w("about_h_reading")),
     h$p(.fill(w("about_labels"), list(dep = w("label_depleted"), enr = w("label_enriched"), ng = w("label_not_given")))),
     h$p(w("about_names")),
-    h$p(w("about_controls")),
     if (allow_upload) htmltools::tagList(h$h6(class = "fw-bold mt-3", w("about_h_upload")), h$p(w("about_upload"))),
     about_people(app_params, wording),
     if (length(app_params$contact) && nzchar(app_params$contact)) h$p(.fill(w("about_contact"), list(contact = app_params$contact))),
@@ -606,7 +667,7 @@ volcano_plot_data <- function(screen, wording, gene = NULL, n_labels = 10L, esse
 depmap_plot_data <- function(con, gene, screen, wording, essentials = character(), min_lineage = 5L) {
   w <- .wtext(wording)
   if (!(length(gene) == 1 && !is.na(gene) && nzchar(gene))) return(list(available = FALSE, text = w("depmap_need_gene")))
-  if (!.is_human(screen$meta)) return(list(available = FALSE, text = w("depmap_not_human")))
+  if (!is.null(screen) && !.is_human(screen$meta)) return(list(available = FALSE, text = w("depmap_not_human")))
   gene <- as.character(gene)
   p <- depmap_gene_effects(con, gene)
   if (!nrow(p)) {
@@ -620,7 +681,7 @@ depmap_plot_data <- function(con, gene, screen, wording, essentials = character(
   small <- p[, .N, by = lineage][N < min_lineage | is.na(lineage), lineage]
   p[, lineage_group := fifelse(lineage %in% small | is.na(lineage), other, lineage)]
   med <- p[, .(m = stats::median(effect)), by = lineage_group][order(lineage_group == other, m, lineage_group)]
-  m <- screen$meta
+  m <- if (is.null(screen)) list(depmap_match = NA_character_) else screen$meta
   model <- if (identical(as.character(m$depmap_match), "unique")) m$depmap_model_id else NA_character_
   p[, this := !is.na(model) & model_id == model]
   p[, dependent := !is.na(prob) & prob > 0.5]
@@ -638,6 +699,7 @@ depmap_plot_data <- function(con, gene, screen, wording, essentials = character(
                 .fill(w("depmap_this_no_gene"), list(cell_line = m$CELL_LINE, symbol = sym))
               else if (!is.na(model)) .fill(w("depmap_this_no_effect"), list(cell_line = m$CELL_LINE))
               else if (identical(as.character(m$depmap_match), "ambiguous")) .fill(w("depmap_this_ambiguous"), list(cell_line = m$CELL_LINE))
+              else if (is.null(screen)) ""
               else .fill(w("depmap_this_none"), list(cell_line = m$CELL_LINE))
   caption <- paste(c(.fill(w("depmap_caption"), list(symbol = sym, n = nrow(p), median = .num(signif(stats::median(p$effect), 3)))),
                      .fill(w("depmap_dependent_count"), list(k = sum(p$dependent), n = nrow(p), symbol = sym)),

@@ -3,7 +3,7 @@
   CRISPR Screen Explorer
 </h1>
 
-CRISPR Screen Explorer is a web application for browsing published CRISPR screens. It contains the **1,952**
+CRISPR Screen Explorer is a web application for looking up genes across published CRISPR screens. It contains the **1,952**
 *Homo sapiens* and **205** *Mus musculus* screens of [BioGRID ORCS](https://orcs.thebiogrid.org/) release 2.0.18 and
 gene dependency data from **DepMap 26Q3**.
 
@@ -28,16 +28,22 @@ Open http://localhost:3838 in a web browser. Stop the application with Ctrl-C.
 
 ## Features
 
+- **Gene view.** For a given gene: the number of screens in which it is a hit and in which direction (depleted,
+  enriched, or not given), and the papers these screens come from. A table of every ORCS screen that lists the gene,
+  with cell line, tissue, condition and hit call, which can be filtered and downloaded as CSV or Excel; a row opens
+  the screen. For *Homo sapiens*: the gene's fitness effect across knockout fitness screens, its DepMap effect across
+  cell lines, and the genes with the most similar and most opposite DepMap effect profile (Pearson correlation across
+  all 1,361 DepMap cell lines).
 - **Screen view.** For each screen: cell line, library, screen design, condition, analysis method, hit criteria, and
   the number of depleted and enriched hits. The meaning of "depleted" and "enriched" is stated for each screen, with
   its source: the screen design, the published definition of the scoring method, agreement with other ORCS screens
-  scored by the same method, the score type (marked as unverified), or not available.
+  scored by the same method, the score type (marked as unverified), or not available. When the screen is opened from
+  a gene, the gene's result in that screen is shown.
 - **Gene tables and plots.** A searchable, filterable gene table for each screen (download as CSV or Excel). A rank
   plot, a volcano plot where the scores allow it, and for *Homo sapiens* the gene's DepMap dependency across the cell
   lines that have an ORCS screen. Plots download as PNG, SVG or PDF. Genes that DepMap classifies as common essential
   can be hidden in *Homo sapiens* screens.
-- **Gene view.** For a given gene: the screens that report it as a hit, with their publications, and for
-  *Homo sapiens* its fitness effect across knockout fitness screens.
+- **Gene lists.** Up to 100 pasted genes are marked in the open screen's plots and table.
 - **Upload.** Screens downloaded from the ORCS website (zip or `.txt` files) can be uploaded without modification and
   are displayed in the same way. Uploaded data are kept for the current browser session only and are not stored.
 

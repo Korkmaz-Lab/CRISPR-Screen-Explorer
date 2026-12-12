@@ -20,14 +20,14 @@ source_not_given_unchecked	not_given, signed score	Direction not given: the sign
 note_design_disagrees	design_score_disagrees	In this screen most hits have a {score} sign opposite to what the screen design implies. The direction shown follows the design; the ORCS screen type may be wrong.
 label_orcs_notes	any	ORCS curators’ note
 cross_screen_count	cross-screen	Hit in {N} of {M} {M|screen|screens} where tested: depleted in {a}, enriched in {b}, direction not given in {c}.
-cross_screen_papers	cross-screen, papers	{N|This hit comes|These hits come} from {P} of {Q} {Q|paper|papers} that tested the gene (several screens of one paper are not independent).
+cross_screen_papers	cross-screen, papers	These {N} screens come from {P} different papers; in all, {Q} {Q|paper|papers} tested {symbol}.
 cross_screen_papers_top	cross-screen, papers	One paper holds {R} of these hit screens: {author}.
 filter_checked_only	cross-screen filter	Only directions from the screen design or a checked source
-note_rows_disagree_hit	gene with several rows in a screen	rows disagree on hit call
+note_rows_disagree_hit	gene with several rows in a screen	some rows a hit, some not
 note_rows_disagree_direction	gene with several hit rows in a screen	rows disagree on direction
 source_pair_by_name	method_or_source_paper, paired columns, no reference	From whichever of {depletion column} / {enrichment column} is smaller; the column names say which side is depletion.
 cross_screen_hits_only	cross-screen, hits-only screens	Also listed as a hit in {h} {h|screen|screens} that published only their hits (not counted above: ORCS does not show where these screens tested the gene).
-cross_screen_rows_disagree	cross-screen, repeated rows	In {k} of these screens the gene has several rows that disagree on the hit call.
+cross_screen_rows_disagree	cross-screen, repeated rows	In {k} of these screens {symbol} is listed on more than one row, and only some of those rows are called a hit; each such screen is counted as a hit.
 upload_refused_other_files	upload refusal	Only the zip file from the BioGRID ORCS website (or the .txt files inside it) can be uploaded. This upload has other files in it.
 upload_refused_paths	upload refusal	This zip has folders or unusual file names inside it, so it is not an unchanged ORCS download.
 upload_refused_size	upload refusal	This upload is larger than the {max_mb} MB the app accepts.
@@ -78,11 +78,12 @@ depmap_ambiguous	screen summary value	more than one DepMap model has this cell l
 depmap_none	screen summary value	not found among the DepMap 26Q3 models
 depmap_not_matched	screen summary value	not matched (uploaded screen)
 page_title	page	CRISPR Screen Explorer
-page_release	page title bar	BioGRID ORCS {release}
-page_hint	page, no screen chosen	Search for a screen in the side panel (by screen ID, PubMed ID, author, cell line or drug) and pick it from the list to open it, or start with the example screen. To see one gene across all screens, search for it in the side panel and pick it from the list.
+page_release	side panel, source line link (was in the title bar)	BioGRID ORCS {release}
+page_hint	page, no screen open	Search for a gene in the side panel (by symbol, alias or Entrez ID) and pick it from the list to see it across all screens: in how many it was a hit, in which direction, and every screen that lists it. You can also paste a gene list, or search for a screen and open it directly.
 page_example	button	Example screen ({id})
+page_example_gene	button	Example gene ({symbol})
 page_find_screen	side panel heading	Search for a screen
-page_find_screen_source	side panel, under the heading	Published screens from BioGRID ORCS {release}
+page_find_screen_source	side panel, under the heading ({source}: the release, a link)	Published screens from {source}
 page_find_screen_hint	side panel placeholder	Search {n} screens
 page_find_gene	side panel heading	Search for a gene
 page_find_gene_hint	side panel placeholder	Search {n} genes
@@ -92,10 +93,8 @@ page_source_bundled	screen list	built-in
 page_source_uploaded	screen list	uploaded, this session
 page_direction_heading	screen view	What “depleted” and “enriched” mean in this screen
 page_genes_heading	screen view	Genes in this screen (hits first)
-page_gene_heading	gene panel	{symbol} (Entrez {id})
-page_gene_here	gene panel	In this screen
+page_gene_heading	gene panel	{symbol} · Entrez {id}
 page_gene_not_tested	gene panel	{symbol} has no result in this screen: the screen lists results for {n} genes from its library ({library}), and {symbol} is not one of them.
-page_gene_release_click	gene panel	Click a screen to open it.
 page_about	footer link	About
 page_cite	footer link	Citation
 page_close	modal button	Close
@@ -230,7 +229,7 @@ page_gene_not_human	gene panel, non-human screen	This screen is of an organism w
 caption_hover_click	plot caption	Hover over a dot for its scores; click it to open the gene.
 caption_hover	plot caption, non-human screen	Hover over a dot for its scores.
 depmap_not_matched_not_human	screen summary value	not matched: not a Homo sapiens screen
-fitness_heading	gene panel	Fitness across ORCS screens
+fitness_heading	gene page box	{symbol} fitness across ORCS screens
 fitness_sentence_none	gene panel	{symbol} was not tested in any knockout fitness screen other than DepMap’s (CERES).
 fitness_not_tested_head	gene panel	Not tested in:
 fitness_not_available	gene panel	This gene is in none of the bundled release’s knockout fitness screens.
@@ -263,13 +262,11 @@ field_phenotype	screen search, matched field	phenotype
 field_setup	screen search, matched field	setup
 page_browse_screens	side panel link	Browse all screens
 browse_heading	browse window	All screens ({n})
-browse_help	browse window	Sort by a column, search, or filter each column; click a row to open the screen.
 col_cell_type	table column	Cell type
 col_screen_type	table column	Screen type
 col_phenotype	table column	Phenotype
 page_find_screen_help	side panel help	by ID, PubMed ID, author, cell line or type, drug
 page_find_gene_help	side panel help	by symbol, alias or Entrez ID
-gene_tab_hits	gene panel tab	Hits across ORCS screens
 upload_refused_busy	upload refusal	The server holds the most uploaded screens it allows at the moment. Please try again later.
 species_9606	species label	Homo sapiens
 species_10090	species label	Mus musculus
@@ -334,3 +331,51 @@ upload_note_in_bundle_same_listed	upload note	Screen {id} is the same as in the 
 word_and	joining word	and
 page_gene_not_tested_nolib	gene panel	{symbol} has no result in this screen: the screen lists results for {n} genes, and {symbol} is not one of them.
 search_clear	search box clear button	Clear the box
+col_tissue_depmap	table column, gene page	Tissue (DepMap)
+col_cell_type_orcs	table column, gene page	Cell type (ORCS)
+gene_screens_heading	gene page box	ORCS screens that list {symbol}
+gene_screens_source_depmap	gene page, under the screens table	Tissue (DepMap) is the lineage DepMap gives the screen’s cell line; it is empty when the cell line has no single match in DepMap.
+gene_screens_source_orcs	gene page, under the screens table	Cell type (ORCS) is the cell type ORCS gives the screen, as written there.
+gene_screens_fold_link	gene page, fold arrow	Fold the screens list
+gene_card_fold_link	gene page, fold arrow	Fold the gene card
+fitness_fold_link	gene page, fold arrow	Fold the fitness plot
+gene_card_aliases	gene page, gene card	Aliases: {aliases}
+gene_card_no_aliases	gene page, gene card	Aliases: none listed
+gene_depmap_heading	gene page box	DepMap: {symbol} across cell lines
+gene_depmap_fold_link	gene page, fold arrow	Fold the DepMap plot
+gene_list_drawer_hint	side panel, gene list drawer	(paste up to {cap} genes)
+back_to_gene	screen view, bar above the summary	← Back to {symbol}
+col_orcs_screen_id	gene screens table column	ORCS Screen ID
+gene_fact_ce_yes	gene page, summary fact (Homo sapiens)	DepMap common essential: yes
+gene_fact_ce_no	gene page, summary fact (Homo sapiens)	DepMap common essential: no
+gene_fact_depmap_median	gene page, summary fact (Homo sapiens)	DepMap median effect: {median} ({n} cell lines)
+tab_title_screen	browser tab title	Screen {id}
+cross_screen_papers_one_paper	cross-screen, papers (hits from one paper)	These {N} screens all come from one paper; in all, {Q} {Q|paper|papers} tested {symbol}.
+cross_screen_papers_one_hit	cross-screen, papers (one hit)	In all, {Q} {Q|paper|papers} tested {symbol}.
+cross_screen_papers_shared	cross-screen, papers	Screens of one paper share their methods, so they are not independent findings.
+gene_hits_line	gene page, beside the donut	Hit in {N} of {M} {M|screen|screens} ({pct}%)
+codep_same	gene page, co-dependency list	Most alike (loss affects the same cell lines)
+codep_opposite	gene page, co-dependency list	Most opposite
+codep_caption	gene page, co-dependency caption	Pearson’s r of DepMap {depmap} gene effects across all {n} cell lines (genes DepMap measured in fewer lines are not listed): 1 = the same pattern, −1 = the opposite, near 0 = weak. A shared pattern does not prove a shared function.
+codep_side_empty	gene page, co-dependency list	none
+about_codep	about the data	The gene page also lists, for Homo sapiens genes, the genes whose DepMap effect across all DepMap cell lines follows the gene’s most closely or most oppositely (co-dependencies, Pearson’s r).
+gene_card_entrez	gene page, gene card heading	Entrez {id}
+codep_chip	gene page, chip that opens the co-dependency lists	Similar genes in DepMap
+gene_notes_label	gene page, info button (screen readers, tooltip)	More about these numbers
+page_gene_heading_screen	screen view, gene box heading	{symbol} · Entrez {id} · in this screen
+gene_here_hit	screen view, gene box, first chip	Hit: {value}
+open_gene_page	screen view, gene box, link to the gene page	Open {symbol}’s gene page →
+row_open_screen	screens tables (gene page, browse window), row tooltip	Click to open this screen
+about_h_orcs_diff	about	What differs from BioGRID ORCS
+about_diff_intro	about the data	Scores and hit calls are the authors’ as ORCS publishes them; the app does not recompute or filter them. It differs from ORCS in these ways:
+about_diff_l_direction	about the data	Direction.
+about_diff_direction	about the data	ORCS marks each gene only as a hit or not. The app adds whether a hit was depleted or enriched, read from the screen’s design, from the sign convention in its method’s paper, from a sign check on screens of known design, or, for a few scores, assumed (negative = less common). Each screen says which; the direction is “not given” where neither settles it.
+about_diff_l_controls	about the data	Control guides.
+about_diff_l_ids	about the data	Gene IDs.
+about_diff_ids	about the data	Four genes that ORCS files under Entrez records that are not the gene (HBD, MMD2, TEC, MEMO1) are shown under the gene; the gene’s panel says so.
+about_diff_l_repeated	about the data	Repeated rows.
+about_diff_repeated	about the data	Where a screen lists a gene on more than one row, the gene counts as a hit in that screen if any of its rows is a hit; the gene page says when this happens.
+about_diff_l_added	about the data	Added data.
+about_diff_added	about the data	DepMap gene effects, common-essential genes and co-dependencies come from DepMap; they are not part of ORCS.
+source_not_given_reviewed	not_given, signed score, reviewed	Direction not given: the sign of {score} was checked and has no single depleted-or-enriched meaning in this screen.
+source_not_given_reviewed_ref	not_given, signed score, reviewed	Direction not given: the sign of {score} was checked and has no single depleted-or-enriched meaning in this screen; see {reference}.

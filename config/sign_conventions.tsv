@@ -8,8 +8,8 @@ CGI	Differential LFC	*	method_or_source_paper	negative CGI = sensitivity, positi
 CRISPR Score (CS)	Differential CRISPR score	*	method_or_source_paper	CRISPR score: essential genes below 0 (Vichas 2021, Reddy 2017)	vichas2021_rit1	
 CRISPR Score (CS)	MaGeCK	*	method_or_source_paper	CRISPR score: essential genes below 0 (Vichas 2021, Reddy 2017)	vichas2021_rit1	
 CRISPR Score (CS)	Mann-Whitney U test	*	method_or_source_paper	CRISPR score: essential genes below 0 (Reddy 2017)	reddy2017_dlbcl	
-CasTLE Effect	CasTLE	*	not_given	sign defined only in supplementary methods; not confirmed here	morgens2016_castle	
-FS (Fitness Score)	ZFCiBAR	*	not_given	sign not stated in Zhu 2019 main text; Xu 2021 not checked	xu2021_barbeko	
+CasTLE Effect	CasTLE	*	method_or_source_paper	CasTLE: effect < 0 depleted, > 0 enriched (Morgens 2016)	morgens2016_castle	
+FS (Fitness Score)	ZFCiBAR	*	method_or_source_paper	ZFCiBAR: fitness score takes the sign of the log2 fold change; < 0 depleted (Xu 2021)	xu2021_barbeko	
 Log2	DESeq2	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
 Log2	EdgeR	*	tested_on_design_screens	sign check: 3 of 3 design screens agree		
 Log2	HiTSelect	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
@@ -25,9 +25,11 @@ Log2FC	MaGeCK	*	tested_on_design_screens	sign check: 161 of 178 design screens a
 Log2FC	RSA	*	tested_on_design_screens	sign check: 6 of 6 design screens agree		
 Nscore	EdgeR	*	method_or_source_paper	negative N score = de-enriched in treated cells (Sellar 2022)	sellar2022_gspt1	drug-treated vs. DMSO-treated cells
 Rho (Log2e Treated vs. Untreated)	Log2 Fold Change (L2FC)	*	method_or_source_paper	rho > 0 protects, rho < 0 sensitizes (Jost 2017, after Kampmann 2013)	jost2017_rho	treated vs. untreated cells
-T-score	Phenotype scores based on log2 fold enrichments	*	not_given	Han 2020 T scores are genetic-interaction scores; sign not confirmed	han2020_spheroids	
-Z-score	Delta Z scores	*	not_given	convention differs between papers (To 2019 vs MacLeod 2019); not confirmed	macleod2019_gsc	
+T-score	Phenotype scores based on log2 fold enrichments	*	method_or_source_paper	T-score: < 0 depleted, > 0 enriched (Han 2020)	han2020_spheroids	
+Z-score	Delta Z scores	*	not_given	the sign differs between papers; set per paper		
 Z-score	Delta Z scores	31730859	method_or_source_paper	To 2019: Delta Z = (Z drug - Z DMSO)/sqrt2; < -2.4 synthetic sick	to2019_deltaz	drug-treated vs. DMSO-treated cells
+Z-score	Delta Z scores	33147444	method_or_source_paper	Z > 0 enriched in surviving cells (resistance), < 0 depleted (Wei 2020)	wei2020_sarscov2	virus-infected vs. mock-infected cells
+Z-score	Delta Z scores	31618756	not_given	two one-sided Z-scores (accelerators and decelerators of mitophagy), no single sign (Hoshino 2019)	hoshino2019_mitophagy	
 Z-score	DrugZ	*	tested_on_design_screens	sign check: 18 of 18 design screens agree		
 Z-score	Log2 Fold Change (L2FC)	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		
 Z-score	MAGeCK-MLE	*	assumed_from_score_type	generic signed score; this type passed the sign check under another method		

@@ -17,7 +17,8 @@ CFG <- list(
   max_server_screens = P$app$upload_max_server_screens,
   list_cap = as.integer(P$app$gene_list_max), list_names = as.integer(P$app$gene_list_names), list_chars = as.integer(P$app$gene_list_max_chars),
   version = P$app$version, contact = P$app$contact, depmap = P$depmap$release,
-  examples = vapply(P$app$example_screens, as.integer, 0L))
+  examples = vapply(P$app$example_screens, as.integer, 0L),
+  example_genes = vapply(P$app$example_genes, as.character, ""))
 options(shiny.maxRequestSize = CFG$max_mb * 1024^2)
 
 CON <- orcs_open(P$app_data$db_file)
@@ -48,6 +49,8 @@ DM_EFFECT_MODELS <- dbGetQuery(CON, "SELECT DISTINCT model_id FROM depmap_effect
 SCREEN_SOURCES <- as.data.table(dbGetQuery(CON, "SELECT SCREEN_ID, SOURCE_ID FROM screens"))
 BROWSE_SCREENS <- as.data.table(dbGetQuery(CON, paste("SELECT SCREEN_ID, AUTHOR, CELL_LINE, CELL_TYPE, LIBRARY_METHODOLOGY, LIBRARY_TYPE,",
                                                       "SCREEN_TYPE, PHENOTYPE, CONDITION_NAME, n_hits, ORGANISM_ID, ORGANISM_OFFICIAL FROM screens")))
+EXAMPLE_GENE_SYMBOL <- vapply(CFG$example_genes, function(id) dbGetQuery(CON,
+  "SELECT symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?", params = list(id))$symbol[1], "")
 ESS_IDS <- common_essential_ids(CON)
 SERVER_UPLOADS <- new.env(parent = emptyenv())
 .server_uploads_set <- function(token, n) {
@@ -60,6 +63,27 @@ ORCS_URL <- "https://orcs.thebiogrid.org"
 
 APP_CSS <- "
 html { font-size: 70%; }
+.cse-scroll-box { max-height: 560px; overflow-y: auto; }
+.cse-gene-symbol { font-size: 1.7rem; font-weight: 600; }
+.cse-gene-sub { font-size: 1rem; font-weight: 400; color: #6c757d; }
+.cse-donut-row { display: flex; align-items: center; gap: 1.5rem; margin: 1rem 0 0.75rem; }
+.cse-hitline { font-size: 1.2rem; margin-bottom: 0.6rem; }
+.cse-info { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid #adb5bd; background: #fff; color: #495057;
+  font-size: 0.9rem; font-style: italic; font-weight: 600; line-height: 1; margin-left: 0.5rem; padding: 0; vertical-align: 0.15rem; }
+.cse-chip-btn { color: #0d6efd; cursor: pointer; }
+table.cse-click-rows tbody tr { cursor: pointer; }
+.cse-copy-float { float: right; margin-left: 1rem; }
+.cse-here-line { margin: 0.9rem 0 0.2rem; font-size: 1.05rem; }
+.cse-pop-wide { --bs-popover-max-width: 460px; }
+.cse-pop-wide .table { margin-bottom: 0.3rem; }
+.cse-codep td { padding: 0.1rem 0.9rem 0.1rem 0; }
+.cse-codep td.text-end { padding-right: 0; }
+.cse-donut { flex: none; }
+.cse-sumkey { font-size: 0.875rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.cse-sumkey i { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; margin-right: 0.3rem; vertical-align: -1px; }
+.cse-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0; }
+.cse-chip { border: 1px solid #ced4da; border-radius: 1rem; padding: 0.1rem 0.7rem; background: #f8f9fa; font-size: 0.9rem; }
+.cse-subhead { font-weight: 600; font-size: 1.1rem; border-top: 1px solid #dee2e6; padding-top: 0.6rem; margin: 1rem 0 0.5rem; }
 .bslib-page-sidebar > .navbar { background-color: #1f3a5f !important; }
 .bslib-page-sidebar > .navbar, .bslib-page-sidebar > .navbar a { color: #ffffff !important; }
 .cse-title { font-size: 1.9rem; font-weight: 600; letter-spacing: 0.01em; margin-right: 1.6rem; }
@@ -118,6 +142,9 @@ SCREEN_OPTION_JS <- I(r"--{function(item, escape) {
   return out + '</div>';
 }}--")
 SIDEBAR_JS <- "
+$(document).on('click', '.cse-gene-link', function (e) {
+  e.preventDefault(); Shiny.setInputValue('gene_link', this.dataset.gene, {priority: 'event'});
+});
 $(document).on('click', '.cse-copy-link', function (e) {
   e.preventDefault(); var b = this;
   var url = b.dataset.query ? window.location.origin + window.location.pathname + b.dataset.query : window.location.href;
@@ -127,6 +154,7 @@ $(document).on('click', '.cse-copy-link', function (e) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, ask); else ask();
 });
 $(document).on('shiny:connected', function () {
+  Shiny.addCustomMessageHandler('cse_title', function (m) { document.title = m.title; });
   Shiny.addCustomMessageHandler('orcs_placeholders', function (m) {
     Object.keys(m).forEach(function (id) {
       var el = document.getElementById(id); var sz = el && el.selectize; if (!sz) return;
@@ -342,6 +370,21 @@ table_download_menu <- function() {
               tags$li(downloadLink("download_genes_xlsx", w("download_xlsx"), class = "dropdown-item"))))
 }
 
+gene_screens_download_menu <- function() {
+  div(class = "dropdown",
+      tags$button(class = "btn btn-sm btn-outline-secondary dropdown-toggle", type = "button", `data-bs-toggle` = "dropdown",
+                  `aria-expanded` = "false", icon("download"), w("download_plot")),
+      tags$ul(class = "dropdown-menu dropdown-menu-end",
+              tags$li(downloadLink("download_gene_screens", w("download_csv"), class = "dropdown-item")),
+              tags$li(downloadLink("download_gene_screens_xlsx", w("download_xlsx"), class = "dropdown-item"))))
+}
+
+source_line <- function() { parts <- strsplit(w("page_find_screen_source"), "{source}", fixed = TRUE)[[1]]
+  tagList(parts[1], tags$a(href = ORCS_URL, target = "_blank", rel = "noopener noreferrer", .fill(w("page_release"), list(release = REL[["orcs_release"]]))),
+          if (length(parts) > 1) parts[2]) }
+
+example_gene_label <- function(org) .fill(w("page_example_gene"), list(symbol = EXAMPLE_GENE_SYMBOL[[.sp(org)]]))
+
 cse_ui <- function(cfg) {
   page_sidebar(
     title = div(class = "d-flex align-items-baseline flex-wrap gap-3",
@@ -349,8 +392,6 @@ cse_ui <- function(cfg) {
       span(class = "cse-title", w("page_title")),
       div(class = "cse-species", radioButtons("species", w("species_switch"), inline = TRUE, selected = .sp(SPECIES[1]),
         choiceNames = lapply(SPECIES, function(o) tags$em(w(paste0("species_", o)))), choiceValues = .sp(SPECIES))),
-      tags$a(class = "cse-header-link", href = ORCS_URL, target = "_blank", rel = "noopener noreferrer",
-             .fill(w("page_release"), list(release = REL[["orcs_release"]]))),
       actionLink("about", w("page_about"), class = "cse-header-link"),
       actionLink("cite", w("page_cite"), class = "cse-header-link")),
     window_title = w("page_title"),
@@ -363,9 +404,23 @@ cse_ui <- function(cfg) {
               tags$link(rel = "apple-touch-icon", href = "logo/apple-touch-icon.png"),
               tags$script(src = "vendor/jspdf.umd.min.js"), tags$script(src = "vendor/svg2pdf.umd.min.js"),
               tags$script(src = paste0("cse_download.js?v=", substr(unname(tools::md5sum("app/www/cse_download.js")), 1, 8)))),
-    sidebar = sidebar(width = 330, open = "always", bg = "#e8edf3",
+    sidebar = sidebar(width = 260,
+ open = "always", bg = "#e8edf3",
+      div(class = "cse-search-label mb-0", w("page_find_gene")),
+      p(class = "cse-search-sub", w("page_find_gene_help")),
+      search_box("gene_pick", .fill(w("page_find_gene_hint"), list(n = format(nrow(GENE_CHOICES[[1]]), big.mark = ",")))),
+      actionButton("example_gene", example_gene_label(SPECIES[1]), class = "btn-link btn-sm p-0 text-start mb-2"),
+      tags$details(class = "cse-gene-list",
+        tags$summary(class = "small", w("page_gene_list"), " ", span(class = "text-muted", .fill(w("gene_list_drawer_hint"), list(cap = cfg$list_cap)))),
+        div(class = "mt-2",
+          textAreaInput("gene_list", NULL, rows = 4, width = "100%", placeholder = w("gene_list_placeholder"), resize = "vertical"),
+          div(class = "d-flex align-items-baseline gap-3",
+              actionButton("gene_list_go", w("gene_list_go"), class = "btn-sm btn-outline-primary"),
+              actionLink("gene_list_clear", w("gene_list_clear"), class = "small")),
+          p(class = "small text-muted mt-1 mb-1", .fill(w("gene_list_help"), list(cap = cfg$list_cap))))),
+      hr(),
       div(class = "cse-search-label", w("page_find_screen")),
-      p(class = "small text-muted mb-1", .fill(w("page_find_screen_source"), list(release = REL[["orcs_release"]]))),
+      p(class = "small text-muted mb-1", source_line()),
       search_box("screen_pick", .fill(w("page_find_screen_hint"), list(n = format(nrow(SCREEN_CHOICES[[1]]), big.mark = ","))),
                  extra = list(maxOptions = N_SCREENS + cfg$max_session_screens, score = SCREEN_RANK_JS,
                               render = I(paste0("{option: ", SCREEN_OPTION_JS, "}")))),
@@ -373,16 +428,6 @@ cse_ui <- function(cfg) {
       div(class = "d-flex flex-column align-items-start",
         actionButton("example", .fill(w("page_example"), list(id = cfg$examples[[.sp(SPECIES[1])]])), class = "btn-link btn-sm p-0 text-start"),
         actionButton("browse_screens", w("page_browse_screens"), class = "btn-link btn-sm p-0 text-start")),
-      hr(),
-      div(class = "cse-search-label mb-0", w("page_find_gene")),
-      p(class = "cse-search-sub", w("page_find_gene_help")),
-      search_box("gene_pick", .fill(w("page_find_gene_hint"), list(n = format(nrow(GENE_CHOICES[[1]]), big.mark = ",")))),
-      div(class = "cse-search-sublabel", w("page_gene_list")),
-      textAreaInput("gene_list", NULL, rows = 4, width = "100%", placeholder = w("gene_list_placeholder"), resize = "vertical"),
-      div(class = "d-flex align-items-baseline gap-3",
-          actionButton("gene_list_go", w("gene_list_go"), class = "btn-sm btn-outline-primary"),
-          actionLink("gene_list_clear", w("gene_list_clear"), class = "small")),
-      p(class = "small text-muted mt-1 mb-1", .fill(w("gene_list_help"), list(cap = cfg$list_cap))),
       conditionalPanel("input.species == '9606'", hr(),
         checkboxInput("ess_hide", w("ess_hide_label"), value = TRUE),
         p(class = "small text-muted", .fill(w("ess_help"), list(n = length(ESS_IDS))))),
@@ -434,6 +479,7 @@ cse_server <- function(cfg) function(input, output, session) {
     updateRadioButtons(session, "species", selected = .sp(org))
     updateSelectizeInput(session, "gene_pick", choices = GENE_CHOICES[[.sp(org)]], selected = character(), server = TRUE)
     updateActionButton(session, "example", label = .fill(w("page_example"), list(id = cfg$examples[[.sp(org)]])))
+    updateActionButton(session, "example_gene", label = example_gene_label(org))
     session$sendCustomMessage("orcs_placeholders", list(
       screen_pick = .fill(w("page_find_screen_hint"), list(n = format(nrow(SCREEN_CHOICES[[.sp(org)]]), big.mark = ","))),
       gene_pick = .fill(w("page_find_gene_hint"), list(n = format(nrow(GENE_CHOICES[[.sp(org)]]), big.mark = ",")))))
@@ -445,6 +491,10 @@ cse_server <- function(cfg) function(input, output, session) {
   observeEvent(input$screen_pick_cleared, current_key(NULL))
   observeEvent(input$example, current_key(example_key()))
   observeEvent(input$example_main, current_key(example_key()))
+  open_example_gene <- function() { g <- cfg$example_genes[[.sp(species())]]; current_key(NULL); current_gene(g)
+    updateSelectizeInput(session, "gene_pick", choices = gene_options(), selected = g, server = TRUE) }
+  observeEvent(input$example_gene, open_example_gene())
+  observeEvent(input$example_gene_main, open_example_gene())
   observeEvent(input$gene_pick, current_gene(if (isTRUE(nzchar(input$gene_pick))) input$gene_pick else NULL), ignoreNULL = FALSE)
 
   link_note <- reactiveVal(NULL)
@@ -464,7 +514,11 @@ cse_server <- function(cfg) function(input, output, session) {
   observe(apply_link(isolate(session$clientData$url_search)), priority = -10) |> bindEvent(TRUE, once = TRUE)
   output$link_note <- renderUI({ n <- link_note(); req(n); div(class = "alert alert-warning py-2 small", n) })
   view_query_now <- reactive(view_query(species(), current_key(), current_gene()))
+  tab_title_now <- reactive(tab_title(if (is.null(current_gene())) NULL else gene_name(current_gene()),
+                                      if (is.null(current_key())) NULL else current_screen()$meta$SCREEN_ID, WORDING))
+  observe(session$sendCustomMessage("cse_title", list(title = tab_title_now())))
   observe({ q <- view_query_now(); req(link_done()); updateQueryString(q, mode = "replace") })
+  ROW_TIP <- DT::JS(sprintf("function (row) { $(row).attr('title', %s); }", jsonlite::toJSON(w("row_open_screen"), auto_unbox = TRUE)))
   copy_link_button <- function(query) tags$button(type = "button", class = "btn btn-link btn-sm p-0 cse-copy-link", icon("link"),
                                                   `data-query` = query,
                                                   `data-done` = w("copy_link_done"), `data-prompt` = w("copy_link_prompt"), w("copy_link"))
@@ -615,15 +669,115 @@ cse_server <- function(cfg) function(input, output, session) {
         actionLink("fold_list", label = NULL, class = "cse-fold-arrow", title = w("list_fold_link"), `aria-label` = w("list_fold_link"))))
   })
 
+  fold_box <- function(id, value, title, link_key, ...) accordion(id = id, open = TRUE,
+    accordion_panel(value = value, title = title, ...,
+      actionLink(paste0("fold_", value), label = NULL, class = "cse-fold-arrow", title = w(link_key), `aria-label` = w(link_key))))
+  gene_name <- function(gid) { x <- dbGetQuery(CON, "SELECT symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?", params = list(gid))$symbol[1]
+    if (.present(x)) x else as.character(gid) }
+  gene_screens_block <- function(human) tagList(
+    div(class = "d-flex justify-content-end mb-1", gene_screens_download_menu()),
+    div(class = "cse-scroll-box", DTOutput("gene_page_screens")),
+    p(class = "small text-muted mt-2", if (human) paste(w("gene_screens_source_depmap"), w("gene_screens_source_orcs")) else w("gene_screens_source_orcs")))
+  gene_summary_ui <- function(gid, symbol, gi, human) {
+    s <- gene_summary(CON, gid, gi$n_of_m, WORDING, essentials = ESS_IDS, human = human); pt <- s$parts
+    key <- paste(paste0(pt$label, " ", format(pt$n, big.mark = ",", trim = TRUE)), collapse = ", ")
+    r <- 24; circ <- 2 * pi * r; start <- c(0, cumsum(pt$n))[seq_len(nrow(pt))]
+    rings <- if (s$N == 0) sprintf('<circle cx="32" cy="32" r="%d" stroke="%s"/>', r, PLOT_COLOURS[["not_hit"]])
+             else paste(vapply(which(pt$n > 0), function(i) sprintf('<circle cx="32" cy="32" r="%d" stroke="%s" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f"/>',
+                          r, PLOT_COLOURS[[pt$group[i]]], circ * pt$n[i] / s$N, circ, -circ * start[i] / s$N), ""), collapse = "")
+    svg <- sprintf('<svg class="cse-donut" width="88" height="88" viewBox="0 0 64 64" role="img" aria-label="%s"><g transform="rotate(-90 32 32)" fill="none" stroke-width="10">%s</g><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="600" fill="#212529">%s</text></svg>',
+                   htmltools::htmlEscape(paste0(s$line, ": ", key), attribute = TRUE), rings, format(s$N, big.mark = ","))
+    notes <- c(gi$notes, if (!human) w("not_human_note"))
+    info <- if (length(notes)) popover(tags$button(id = "gene_notes_info", type = "button", class = "cse-info", `aria-label` = w("gene_notes_label"),
+                                                   title = w("gene_notes_label"), "i"),
+                                       lapply(notes, function(x) p(class = "mb-2", .sci(x, WORDING))), placement = "right",
+                                       options = list(customClass = "cse-pop-wide"))
+    div(class = "cse-donut-row", HTML(svg),
+      div(div(class = "cse-hitline", s$line, info),
+          div(class = "cse-sumkey", `aria-hidden` = "true", lapply(seq_len(nrow(pt)), function(i)
+            span(tags$i(style = paste0("background: ", PLOT_COLOURS[[pt$group[i]]], ";")), pt$label[i], " ", strong(format(pt$n[i], big.mark = ","))))),
+          if (length(s$facts) || human) div(class = "cse-chips", lapply(s$facts, function(f) span(class = "cse-chip", f)), if (human) codep_chip(gid))))
+  }
+  codep_chip <- function(gid) {
+    v <- codep_view(CON, gid, WORDING, depmap = cfg$depmap); if (!v$available) return(NULL)
+    side_list <- function(x, head) div(
+      div(class = "fw-bold small mb-1", head),
+      if (!nrow(x)) p(class = "text-muted small", w("codep_side_empty"))
+      else tags$table(class = "table table-sm small w-auto cse-codep",
+        tags$tbody(lapply(seq_len(nrow(x)), function(i) tags$tr(
+          tags$td(if (x$in_app[i]) tags$a(href = "#", class = "cse-gene-link", `data-gene` = x$partner_id[i], x$symbol[i]) else x$symbol[i]),
+          tags$td(class = "text-end", .num(sprintf("%.2f", x$r[i]))))))))
+    popover(tags$button(id = "codep_chip", type = "button", class = "cse-chip cse-chip-btn", w("codep_chip"), " \u25be"),
+            div(class = "d-flex gap-4", side_list(v$same, w("codep_same")), side_list(v$opposite, w("codep_opposite"))),
+            p(class = "small text-muted mb-0", v$caption), placement = "bottom", options = list(customClass = "cse-pop-wide"))
+  }
+  gene_page_ui <- function() {
+    gid <- current_gene(); gi <- gene_info_view(); human <- species() == 9606L
+    g <- dbGetQuery(CON, "SELECT symbol, aliases, organism_id FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?", params = list(gid))
+    g$symbol[1] <- gene_name(gid)
+    al <- if (nrow(g) && .present(g$aliases[1])) .fill(w("gene_card_aliases"), list(aliases = paste(strsplit(g$aliases[1], "|", fixed = TRUE)[[1]], collapse = ", "))) else w("gene_card_no_aliases")
+    title <- tagList(span(class = "cse-gene-symbol", g$symbol[1]),
+                     span(class = "cse-gene-sub", paste0(" \u00b7 ", .fill(w("gene_card_entrez"), list(id = gid)), " \u00b7 ", al)))
+    tagList(
+      fold_box("gene_card_fold", "gene_card", title, "gene_card_fold_link",
+        div(class = "small cse-copy-float", copy_link_button(view_query_now())),
+        gene_summary_ui(gid, g$symbol[1], gi, human)),
+      fold_box("gene_screens_fold", "gene_screens", .fill(w("gene_screens_heading"), list(symbol = g$symbol[1])), "gene_screens_fold_link",
+        gene_screens_block(human)),
+      if (human) fold_box("fitness_fold", "fitness", .fill(w("fitness_heading"), list(symbol = g$symbol[1])), "fitness_fold_link", uiOutput("fitness_ui")),
+      if (human) fold_box("depmap_fold", "gene_depmap", .fill(w("gene_depmap_heading"), list(symbol = g$symbol[1])), "gene_depmap_fold_link",
+                          uiOutput("gene_depmap_ui")),
+      uiOutput("list_panel"))
+  }
+  gene_depmap_data <- reactive({ g <- current_gene(); req(g); depmap_plot_data(CON, g, NULL, WORDING, essentials = ESS_IDS) })
+  output$gene_depmap_ui <- renderUI({
+    d <- gene_depmap_data()
+    if (!d$available) return(p(class = "text-muted", .sci(d$text, WORDING)))
+    tagList(plot_download_menu("gene_depmap_plot", paste0("crispr_screen_explorer_depmap_", d$symbol)),
+            plotlyOutput("gene_depmap_plot", height = paste0(max(420, 130 + 24 * length(d$lineages)), "px")),
+            p(class = "small text-muted mt-2", d$caption))
+  })
+  output$gene_depmap_plot <- renderPlotly({ d <- gene_depmap_data(); req(d$available); depmap_plotly(d, WORDING) })
+  observeEvent(input$fold_gene_depmap, accordion_panel_close("depmap_fold", "gene_depmap"))
+  observeEvent(input$gene_link, { g <- input$gene_link; req(isTRUE(nzchar(g))); current_key(NULL); current_gene(g)
+    updateSelectizeInput(session, "gene_pick", choices = gene_options(), selected = g, server = TRUE) })
+  gene_page_full <- reactive(gene_screen_table(gene_info_view()$screens, WORDING, human = species() == 9606L))
+  gene_page_table <- reactive(gene_page_full())
+  output$gene_page_screens <- renderDT(datatable(gene_page_table(), rownames = FALSE, filter = "top", selection = "single", class = "compact hover cse-click-rows",
+                                                 options = list(pageLength = 10, scrollX = TRUE, columnDefs = DT_LEFT, rowCallback = ROW_TIP)), server = TRUE)
+  observeEvent(input$gene_page_screens_rows_selected, {
+    i <- input$gene_page_screens_rows_selected; ids <- gene_info_view()$screens$screen_id
+    if (length(i) == 1 && i <= length(ids)) current_key(paste0("b", ids[i]))
+  })
+  gene_screens_rows <- reactive({ t <- gene_page_table(); r <- input$gene_page_screens_rows_all
+    filtered <- any(nzchar(c(input$gene_page_screens_search, unlist(input$gene_page_screens_search_columns))))
+    if (is.null(r)) { if (filtered) t[0] else t } else t[r[r >= 1L & r <= nrow(t)]] })
+  gene_screens_name <- reactive({ sym <- gene_name(current_gene())
+    paste0("crispr_screen_explorer_", gsub("[^A-Za-z0-9._-]", "_", sym), "_screens", if (nrow(gene_screens_rows()) < nrow(gene_page_full())) "_filtered", ".csv") })
+  gene_screens_export <- reactive({ x <- copy(gene_screens_rows())
+    for (col in names(x)) { v <- as.character(x[[col]]); set(x, j = col, value = v); set(x, which(v == ""), col, NA_character_) }
+    x })
+  output$download_gene_screens <- downloadHandler(filename = function() gene_screens_name(),
+                                                  content = function(file) fwrite(gene_screens_export(), file, bom = TRUE))
+  output$download_gene_screens_xlsx <- downloadHandler(filename = function() sub("[.]csv$", ".xlsx", gene_screens_name()),
+                                                       content = function(file) writexl::write_xlsx(gene_screens_export(), file))
+  observeEvent(input$fold_gene_card, accordion_panel_close("gene_card_fold", "gene_card"))
+  observeEvent(input$fold_gene_screens, accordion_panel_close("gene_screens_fold", "gene_screens"))
+  observeEvent(input$fold_fitness, accordion_panel_close("fitness_fold", "fitness"))
+
   output$main <- renderUI({
+    if (is.null(current_key()) && !is.null(current_gene())) return(gene_page_ui())
     if (is.null(current_key())) {
       return(tagList(card(fill = FALSE, card_body(p(w("page_hint")),
-                            actionButton("example_main", .fill(w("page_example"), list(id = cfg$examples[[.sp(species())]])), class = "btn-primary"))),
+                            div(class = "d-flex flex-wrap gap-2",
+                              actionButton("example_gene_main", example_gene_label(species()), class = "btn-primary"),
+                              actionButton("example_main", .fill(w("page_example"), list(id = cfg$examples[[.sp(species())]])), class = "btn-outline-primary")))),
                      uiOutput("list_panel"), uiOutput("gene_panel")))
     }
     s <- current_screen(); m <- s$meta
     dt <- direction_text(s, CON, WORDING, REFS)
     tagList(
+      uiOutput("back_bar"),
       accordion(id = "summary_fold", open = TRUE,
         accordion_panel(value = "summary",
           title = paste(c(w("page_summary_heading"), m$AUTHOR, m$SCREEN_ID, if (startsWith(current_key(), "u")) w("page_source_uploaded")),
@@ -676,9 +830,9 @@ cse_server <- function(cfg) function(input, output, session) {
   })
   observeEvent(input$browse_screens, showModal(modalDialog(
     title = .fill(w("browse_heading"), list(n = format(nrow(browse_rows()), big.mark = ","))), easyClose = TRUE, footer = modalButton(w("page_close")), size = "xl",
-    p(class = "small text-muted", w("browse_help")), DTOutput("browse_table"))))
+    DTOutput("browse_table"))))
   output$browse_table <- renderDT(datatable(browse_rows()[, !"value"], rownames = FALSE, filter = "top", selection = "single",
-                                            class = "compact hover", options = list(pageLength = 15, scrollX = TRUE, columnDefs = DT_LEFT)), server = TRUE)
+                                            class = "compact hover cse-click-rows", options = list(pageLength = 15, scrollX = TRUE, columnDefs = DT_LEFT, rowCallback = ROW_TIP)), server = TRUE)
   observeEvent(input$browse_table_rows_selected, {
     i <- input$browse_table_rows_selected; b <- browse_rows()
     if (length(i) == 1 && i <= nrow(b)) { current_key(b$value[i]); removeModal() }
@@ -708,6 +862,7 @@ cse_server <- function(cfg) function(input, output, session) {
     g[, row_in_screen := NULL][, hit := fifelse(hit, w("value_yes"), w("value_no"))]
     g[, rows_disagree_hit := fifelse(rows_disagree_hit, w("note_rows_disagree_hit"), "")]
     setnames(g, c("symbol", "identifier_id", "hit", "direction_label", "rows_disagree_hit"), vapply(c("col_gene", "col_entrez", "col_hit", "col_direction", "col_note"), w, ""))
+    if (!any(current_screen()$genes$rows_disagree_hit %in% TRUE)) g[, (w("col_note")) := NULL]
     g[]
   })
   download_name <- reactive(paste0("crispr_screen_explorer_", screen_stem(), "_genes", hidden_tag(), if (list_only_on()) "_my_genes", ".csv"))
@@ -724,6 +879,9 @@ cse_server <- function(cfg) function(input, output, session) {
   output$gene_table <- renderDT(datatable(table_data(), rownames = FALSE, filter = "top", class = "compact hover",
                                           options = list(pageLength = 25, scrollX = TRUE, columnDefs = DT_LEFT)), server = TRUE)
 
+  output$back_bar <- renderUI({ g <- current_gene(); if (is.null(g)) return(NULL)
+    div(class = "mb-2", actionLink("back_to_gene", .fill(w("back_to_gene"), list(symbol = gene_name(g))))) })
+  observeEvent(input$back_to_gene, current_key(NULL))
   output$gene_panel <- renderUI({
     gid <- current_gene(); if (is.null(gid)) return(NULL)
     gi <- gene_info_view()
@@ -731,42 +889,36 @@ cse_server <- function(cfg) function(input, output, session) {
     here <- if (has_screen) gene_in_screen(current_screen(), gid) else data.table()
     hits_only <- has_screen && identical(current_screen()$meta$view_kind, "hits_only")
     sym <- dbGetQuery(CON, "SELECT symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?", params = list(gid))$symbol
+    nm <- gi$n_of_m; x <- if (nm$M > 0) 100 * nm$N / nm$M else 0
+    line <- .fill(w("gene_hits_line"), list(N = nm$N, M = nm$M, pct = if (x > 0 && x < 1) "<1" else as.character(round(x))))
     accordion(id = "gene_fold", open = TRUE,
-      accordion_panel(value = "gene", title = .fill(w("page_gene_heading"), list(symbol = sym, id = gid)),
-        div(class = "text-end small", copy_link_button(view_query_now())),
-        if (has_screen) tagList(h6(w("page_gene_here")),
-          if (nrow(here)) tableOutput("gene_here")
+      accordion_panel(value = "gene", title = .fill(w("page_gene_heading_screen"), list(symbol = gene_name(gid), id = gid)),
+        div(class = "small cse-copy-float", copy_link_button(view_query_now())),
+        if (has_screen) {
+          if (nrow(here)) uiOutput("gene_here")
           else if (!.click_species(current_screen()$meta)) p(w("page_gene_not_human"))
           else if (hits_only) p(w("page_gene_not_listed_hits_only"))
-          else p(.not_tested_text(current_screen(), sym, gid, WORDING))),
-        navset_tab(id = "gene_tabs", selected = if (species() == 9606L) isolate(input$gene_tabs) else "hits",
-          if (species() == 9606L) nav_panel(w("fitness_heading"), uiOutput("fitness_ui"), value = "fitness"),
-          nav_panel(w("gene_tab_hits"), p(class = "mt-2", gi$text), p(class = "small text-muted", w("page_gene_release_click")),
-                    DTOutput("gene_screens"), value = "hits")),
+          else p(.not_tested_text(current_screen(), sym, gid, WORDING))
+        },
+        div(class = "cse-here-line", paste0(line, ". "),
+            actionLink("open_gene_page", .fill(w("open_gene_page"), list(symbol = gene_name(gid))))),
         actionLink("fold_gene", label = NULL, class = "cse-fold-arrow",
                    title = w("gene_fold_link"), `aria-label` = w("gene_fold_link"))))
   })
   observeEvent(input$fold_gene, accordion_panel_close("gene_fold", "gene"))
-  output$gene_here <- renderTable({
+  observeEvent(input$open_gene_page, current_key(NULL))
+  output$gene_here <- renderUI({
     h <- gene_in_screen(current_screen(), current_gene()); req(nrow(h))
-    sc <- current_screen()$scores[order(score)]
-    out <- h[, c("symbol", paste0("score_", sc$score), "hit"), with = FALSE]
-    setnames(out, paste0("score_", sc$score), .score_names(sc))
-    num <- names(out)[vapply(out, is.numeric, logical(1))]
-    for (c in num) set(out, j = c, value = format(out[[c]], digits = 4, drop0trailing = TRUE))
-    out[, direction := direction_label(h$hit, h$direction, WORDING)][, hit := fifelse(hit, w("value_yes"), w("value_no"))]
-    setnames(out, c("symbol", "hit", "direction"), vapply(c("col_gene", "col_hit", "col_direction"), w, ""))[]
-  }, striped = TRUE, spacing = "s")
-  gene_screen_rows <- reactive(gene_info_view()$screens)
-  output$gene_screens <- renderDT({
-    s <- gene_screen_rows()
-    datatable(s[, .(screen_id, AUTHOR, CELL_LINE, LIBRARY_METHODOLOGY, fifelse(hit, w("value_yes"), w("value_no")), direction_label, note)],
-              colnames = unname(vapply(c("col_screen", "col_authors", "col_cell_line", "col_library", "col_hit", "col_direction", "col_note"), w, "")),
-              selection = "single", rownames = FALSE, class = "compact hover", options = list(pageLength = 10, scrollX = TRUE, columnDefs = DT_LEFT))
-  })
-  observeEvent(input$gene_screens_rows_selected, {
-    i <- input$gene_screens_rows_selected; s <- gene_screen_rows()
-    if (length(i) == 1 && i <= nrow(s)) current_key(paste0("b", s$screen_id[i]))
+    sc <- current_screen()$scores[order(score)]; nms <- .score_names(sc)
+    lapply(seq_len(nrow(h)), function(i) {
+      grp <- if (!isTRUE(h$hit[i])) "not_hit" else if (h$direction[i] %in% -1L) "depleted" else if (h$direction[i] %in% 1L) "enriched" else "not_given"
+      val <- if (isTRUE(h$hit[i])) paste0(w("value_yes"), ", ", direction_label(TRUE, h$direction[i], WORDING)) else w("value_no")
+      col <- if (grp == "not_hit") "#6c757d" else PLOT_COLOURS[[grp]]
+      div(class = "cse-chips",
+        span(class = "cse-chip", style = paste0("border-color: ", col, "; color: ", col, "; font-weight: 600;"), .fill(w("gene_here_hit"), list(value = val))),
+        lapply(seq_along(nms), function(j) { v <- h[[paste0("score_", sc$score[j])]][i]
+          span(class = "cse-chip", paste(nms[j], if (is.na(v)) "\u2013" else format(v, digits = 4, drop0trailing = TRUE))) }))
+    })
   })
   close_btn <- function() modalButton(w("page_close"))
   observeEvent(input$about, showModal(modalDialog(
@@ -777,7 +929,7 @@ cse_server <- function(cfg) function(input, output, session) {
     title = w("page_cite"), easyClose = FALSE, footer = close_btn(), size = "l",
     cite_content(WORDING, software_citations(wording = WORDING), app_cite = APP_CITE))))
 
-  invisible(list(species, link_note, link_done, apply_link, view_query_now, browse_rows, gene_list, list_match, list_ids, current_screen, current_key, current_gene, uploads, upload_dirs, upload_message, screen_options, gene_info_view, rank_data, volcano_data, depmap_data, fitness_data, table_data, download_name, xlsx_name))
+  invisible(list(tab_title_now, gene_depmap_data, gene_page_table, gene_screens_rows, gene_screens_name, species, link_note, link_done, apply_link, view_query_now, browse_rows, gene_list, list_match, list_ids, current_screen, current_key, current_gene, uploads, upload_dirs, upload_message, screen_options, gene_info_view, rank_data, volcano_data, depmap_data, fitness_data, table_data, download_name, xlsx_name))
 }
 
 shinyApp(cse_ui(CFG), cse_server(CFG))
