@@ -317,6 +317,18 @@ software_citations <- function(pkgs = SOFTWARE_PKGS, js = JS_LIBS, wording = loa
         jsl)
 }
 
+squash_text <- function(x) { x <- tolower(as.character(x)); x[is.na(x)] <- ""; gsub("[^a-z0-9]", "", x) }
+loose_match <- function(x, q) {
+  x <- as.character(x); low <- tolower(x); low[is.na(low)] <- ""; sq <- squash_text(x)
+  ok <- rep(TRUE, length(x))
+  for (wd in strsplit(trimws(q), "\\s+")[[1]]) {
+    ws <- squash_text(wd); if (!nzchar(ws)) next
+    ok <- ok & (grepl(tolower(wd), low, fixed = TRUE) | grepl(ws, sq, fixed = TRUE))
+  }
+  ok
+}
+.squashed <- function(...) { v <- squash_text(c(...)); paste(v[nzchar(v)], collapse = " ") }
+
 screen_choices <- function(con, wording, organism = NULL) {
   s <- as.data.table(dbGetQuery(con, paste("SELECT SCREEN_ID, SOURCE_ID, AUTHOR, SCREEN_NAME, CELL_LINE, CELL_TYPE, CONDITION_NAME,",
                                            "LIBRARY, LIBRARY_TYPE, LIBRARY_METHODOLOGY, PHENOTYPE, EXPERIMENTAL_SETUP, ORGANISM_ID, ORGANISM_OFFICIAL",
@@ -340,8 +352,9 @@ screen_choice_rows <- function(s, wording, prefix = "b", suffix = NULL) {
     vapply(names(SCREEN_SEARCH_FIELDS), function(f) { x <- s[[f]][i]; if (.present(x)) gsub("[\t\n]", " ", as.character(x)) else "" }, ""))
   fld <- vapply(v, function(x) { keep <- nzchar(x); paste(paste0(vapply(SCREEN_SEARCH_FIELDS[keep], w, ""), "\t", x[keep]), collapse = "\n") }, "")
   vals <- vapply(v, function(x) paste(x[nzchar(x)], collapse = " "), "")
+  sq <- vapply(seq_len(nrow(s)), function(i) .squashed(s$AUTHOR[i], s$CELL_LINE[i], s$CONDITION_NAME[i], s$LIBRARY_METHODOLOGY[i], v[[i]]), "")
   data.table(value = paste0(prefix, s$SCREEN_ID), label = unname(lab),
-             search = paste(unname(lab), vals), fields = fld)
+             search = paste(unname(lab), vals, sq), fields = fld)
 }
 
 screen_browse_table <- function(s, wording, prefix = "b") {
@@ -370,7 +383,10 @@ gene_choices <- function(con, wording = load_wording(), organism = NULL) {
                                            if (!is.null(organism)) "AND organism_id = ?"),
                                 params = if (!is.null(organism)) list(as.integer(organism)) else NULL))
   g[, label := .fill_plain(w("page_gene_option"), list(symbol = symbol, id = identifier_id))]
-  out <- g[, .(value = identifier_id, label, search = fifelse(is.na(aliases), "", gsub("|", " ", aliases, fixed = TRUE)))]
+  al <- fifelse(is.na(g$aliases), "", gsub("|", " ", g$aliases, fixed = TRUE))
+  sq <- squash_text(g$symbol); asq <- gsub("[^a-z0-9 ]", "", tolower(al))
+  g[, search := trimws(paste(al, fifelse(sq == tolower(symbol), "", sq), fifelse(asq == tolower(al), "", asq)))]
+  out <- g[, .(value = identifier_id, label, search)]
   out[order(toupper(label))]
 }
 
@@ -499,8 +515,43 @@ rank_plot_base <- function(screen, wording, n_labels = 10L, essentials = charact
                    w(if (.click_species(m)) "caption_hover_click" else "caption_hover"),
                    if (nrow(hidden) > 0) .fill(w("rank_caption_hidden"), list(h = nrow(hidden))) else NULL)
   list(available = TRUE, points = p[, .(rank, score, symbol, identifier_id, hit, group, direction_label, label, essential, hover)],
-       score_name = score_name, reason_key = pick$why, score_log = score_log, n_missing = n_missing, n_hidden = nrow(hidden),
+       score_name = score_name, score_col = pick$col, reason_key = pick$why, score_log = score_log, n_missing = n_missing, n_hidden = nrow(hidden),
        hidden = hidden, caption = caption)
+}
+
+gene_rank_view <- function(screen, base, gene, symbol, wording) {
+  w <- .wtext(wording); out <- list(chips = character(), lines = character(), note = NULL, text = NULL)
+  gene <- as.character(gene); listed <- gene %in% as.character(screen$genes$identifier_id)
+  if (!isTRUE(base$available)) { if (listed) out$text <- w("gene_rank_none"); return(out) }
+  g <- screen$genes[, .(identifier_id = as.character(identifier_id), row_in_screen, s = get(paste0("score_", base$score_col)))]
+  if (isTRUE(base$score_log)) g[s <= 0, s := NA_real_]
+  g <- g[!is.na(s)][order(s, row_in_screen)][, r := seq_len(.N)]
+  mine <- g[identifier_id == gene]
+  if (!nrow(mine)) { if (listed) out$text <- .fill(w("gene_rank_no_score"), list(symbol = symbol, score = base$score_name)); return(out) }
+  m <- screen$meta; n <- nrow(g)
+  depl <- identical(base$reason_key, "rank_reason_signed") && identical(m$direction_class, "per_gene_signed") &&
+          !identical(m$direction_source, "not_given")
+  pct <- function(f) { x <- 100 * f; if (x > 0 && x < 1) "<1" else if (x > 99 && x < 100) ">99" else as.character(round(x)) }
+  who <- w(if (identical(m$view_kind, "hits_only")) "gene_rank_who_hits" else "gene_rank_who_all")
+  out$chips <- vapply(mine$r, function(r) .fill(w(if (identical(m$view_kind, "hits_only")) "gene_rank_chip_hits_only" else "gene_rank_chip"),
+                     list(rank = format(r, big.mark = ","), n = format(n, big.mark = ","), score = base$score_name)), "")
+  out$lines <- vapply(seq_len(nrow(mine)), function(i) {
+    v <- mine$s[i]; below <- mean(g$s < v); above <- mean(g$s > v); low_half <- mine$r[i] <= n / 2
+    key <- if (depl) (if (low_half) "gene_rank_more_depleted" else "gene_rank_more_enriched")
+           else (if (low_half) "gene_rank_lower" else "gene_rank_higher")
+    .fill(w(key), list(pct = pct(if (low_half) above else below), score = base$score_name, who = who))
+  }, "")
+  out$in_plot <- gene %in% base$points$identifier_id
+  if (isTRUE(base$n_hidden > 0) && !out$in_plot) out$note <- .fill(w("gene_rank_plot_hidden"), list(symbol = symbol))
+  out
+}
+
+RANK_POSITION_TYPES <- c("Rank", "RRA rank")
+rank_position_text <- function(v, col, hits_only = FALSE) {
+  x <- col[!is.na(col)]
+  if (!hits_only && length(x) && all(x >= 1 & x == round(x)))
+    paste0(format(round(v), big.mark = ","), "/", format(round(max(x)), big.mark = ","))
+  else format(v, digits = 4, drop0trailing = TRUE, big.mark = ",")
 }
 
 rank_plot_mark <- function(base, wording, gene = NULL, list_ids = character(), n_names = 30L) {
@@ -512,6 +563,8 @@ rank_plot_mark <- function(base, wording, gene = NULL, list_ids = character(), n
   lm <- .list_mark(pts, w, list_ids, n_names, abs(pts$rank - stats::median(pts$rank)),
                    pts$rank, if (isTRUE(base$score_log)) log10(pts$score) else pts$score); pts <- lm$pts
   setcolorder(pts, c("rank", "score", "symbol", "identifier_id", "hit", "group", "direction_label", "label", "highlight", "essential", "hover"))
+  if (isTRUE(base$n_hidden > 0)) pts[highlight == TRUE, hover := paste0(hover, "<br>", .fill(w("rank_hover_plot_rank"),
+    list(rank = format(rank, big.mark = ","), n = format(nrow(pts), big.mark = ","))))]
   gone <- if (!is.na(hl_id)) base$hidden[identifier_id == hl_id, symbol] else character()
   caption <- paste(c(base$caption, if (length(gone)) .fill(w("rank_caption_gene_hidden"), list(symbol = gone[1])), lm$caption), collapse = " ")
   list(available = TRUE, points = pts, score_name = base$score_name, reason_key = base$reason_key, score_log = base$score_log,

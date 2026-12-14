@@ -74,6 +74,29 @@ html { font-size: 70%; }
 table.cse-click-rows tbody tr { cursor: pointer; }
 .cse-copy-float { float: right; margin-left: 1rem; }
 .cse-here-line { margin: 0.9rem 0 0.2rem; font-size: 1.05rem; }
+.cse-gene-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.cse-gene-across-col { border-left: 1px solid #dee2e6; padding-left: 1.5rem; }
+@media (max-width: 767.98px) { .cse-gene-cols { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; } .cse-gene-across-col { border-left: 0; padding-left: 0; } }
+.cse-rank { margin: 0.6rem 0 0.2rem; }
+.cse-rank-chips { margin: 0 0 0.3rem; }
+.cse-rank-line { font-size: 0.95rem; margin-bottom: 0.3rem; }
+.cse-donut-row-small { gap: 0.9rem; margin: 0.2rem 0; }
+.cse-donut-row-small .cse-here-line { margin: 0; }
+.cse-path { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.5rem; margin: 0 0 0.6rem; font-size: 1.05rem; }
+.cse-path-sep { color: #6c757d; }
+.cse-path-gene { font-weight: 600; color: #1b7f6b; }
+.cse-path-screen { color: #6f42c1; }
+.cse-kind { display: inline-block; flex: none; margin-right: 0.6rem; padding: 0.12rem 0.5rem; border-radius: 0.3rem;
+  font-size: 0.8rem; font-weight: 700; line-height: 1.3; color: #fff; vertical-align: middle; }
+.cse-kind-gene { background: #1b7f6b; }
+.cse-home { display: inline-flex; align-items: baseline; gap: 1rem; color: inherit; text-decoration: none; }
+.cse-home, .cse-home:hover, .cse-home:focus, .cse-home:focus-visible { text-decoration: none !important; }
+.btn.cse-btn-gene { background: #1b7f6b; border-color: #1b7f6b; color: #fff; }
+.btn.cse-btn-gene:hover, .btn.cse-btn-gene:focus-visible { background: #156553; border-color: #156553; color: #fff; }
+.btn.cse-btn-screen { background: #fff; border-color: #6f42c1; color: #6f42c1; }
+.btn.cse-btn-screen:hover, .btn.cse-btn-screen:focus-visible { background: #6f42c1; border-color: #6f42c1; color: #fff; }
+.cse-kind-screen { background: #6f42c1; }
+.cse-path-last { margin-left: auto; font-size: 0.95rem; color: #6f42c1; }
 .cse-pop-wide { --bs-popover-max-width: 460px; }
 .cse-pop-wide .table { margin-bottom: 0.3rem; }
 .cse-codep td { padding: 0.1rem 0.9rem 0.1rem 0; }
@@ -116,10 +139,58 @@ a.cse-fold-arrow:hover { opacity: 1; background-color: rgba(0, 0, 0, 0.04); }
 .cse-species input[type=radio]:focus-visible + span { outline: 2px solid #ffffff; outline-offset: -3px; }
 "
 
+loose_dt_filter <- function(data, params) {
+  n <- nrow(data); keep <- rep(TRUE, n); q <- params
+  dec <- function(v) httpuv::decodeURIComponent(as.character(v))
+  col_of <- function(nm) { k <- q$columns[[nm]][["name"]]; if (is.character(k) && nzchar(k)) match(k, names(data)) else as.integer(nm) + 1L }
+  searchable <- integer()
+  for (nm in names(q$columns)) {
+    j <- col_of(nm); if (is.na(j) || !identical(q$columns[[nm]][["searchable"]], "true")) next
+    searchable <- c(searchable, j)
+    v <- q$columns[[nm]][["search"]][["value"]]
+    if (is.character(data[[j]]) && length(v) && nzchar(v)) { keep <- keep & loose_match(data[[j]], dec(v)); q$columns[[nm]][["search"]][["value"]] <- "" }
+  }
+  g <- q$search[["value"]]
+  if (length(g) && nzchar(g)) {
+    for (wd in strsplit(trimws(dec(g)), "\\s+")[[1]])
+      keep <- keep & Reduce(`|`, lapply(searchable, function(j) loose_match(data[[j]], wd)), rep(FALSE, n))
+    q$search[["value"]] <- ""
+  }
+  idx <- which(keep)
+  r <- DT:::dataTablesFilter(data[idx, , drop = FALSE], q)
+  r$DT_rows_all <- idx[r$DT_rows_all]; r$DT_rows_current <- idx[unlist(r$DT_rows_current)]; r$recordsTotal <- n
+  r
+}
+
+loose_selectize_json <- function(data, req) {
+  query <- shiny::parseQueryString(req$QUERY_STRING)
+  var <- c(jsonlite::fromJSON(query$field))
+  key <- unique(strsplit(tolower(query$query %||% ""), "\\s+")[[1]]); key <- key[nzchar(key)]
+  mop <- as.numeric(query$maxop); vfd <- query$value
+  sel <- attr(data, "selected_value", exact = TRUE)
+  idx <- logical(nrow(data))
+  if (length(key)) for (v in var) {
+    m <- vapply(key, function(k) loose_match(data[[v]], k), logical(nrow(data)))
+    m <- if (is.matrix(m)) rowSums(m) else sum(m)
+    idx <- idx | (if (identical(query$conju, "and")) m == length(key) else m > 0)
+  }
+  idx <- utils::head(if (length(key)) which(idx) else seq_along(idx), mop)
+  if (length(sel)) { i <- stats::na.omit(match(sel, data[[vfd]])); if (length(i)) idx <- sort(utils::head(unique(c(i, idx)), mop)) }
+  shiny:::httpResponse(200, "application/json", enc2utf8(shiny:::toJSON(shiny:::columnToRowData(data[idx, , drop = FALSE]))))
+}
+update_search_box <- function(session, inputId, choices, selected = character()) {
+  updateSelectizeInput(session, inputId, choices = choices, selected = selected, server = TRUE)
+  d <- as.data.frame(choices, stringsAsFactors = FALSE); attr(d, "selected_value") <- unname(selected)
+  session$registerDataObj(inputId, d, loose_selectize_json)
+  invisible(NULL)
+}
+
 RANK_JS <- I("function(search) {
   var base = this.getScoreFunction(search); var q = search.toLowerCase().trim();
+  var squash = function (t) { return t.split(/\\s+/).map(function (k) { return k.replace(/[^a-z0-9]/g, ''); }).filter(function (k) { return k.length; }).join(' '); };
+  var sq = squash(q); var base2 = (sq.length && sq !== q) ? this.getScoreFunction(sq) : null;
   return function(item) {
-    var sc = base(item); if (!q.length) return sc;
+    var sc = base(item); if (base2) sc = Math.max(sc, base2(item)); if (!q.length) return sc;
     var head = String(item.label).split(' · ')[0].toLowerCase();
     if (head === q) return sc + 100; if (head.indexOf(q) === 0) return sc + 10; return sc;
   };
@@ -129,12 +200,13 @@ SCREEN_OPTION_JS <- I(r"--{function(item, escape) {
   var q = String(this.lastValue || '').toLowerCase().trim(); var lab = String(item.label);
   var out = '<div class="option">' + escape(lab);
   if (q.length && item.fields) {
-    var low = lab.toLowerCase();
-    var missing = q.split(/\s+/).filter(function (k) { return low.indexOf(k) < 0; });
+    var squash = function (t) { return String(t).toLowerCase().replace(/[^a-z0-9]/g, ''); };
+    var has = function (t, k) { return t.toLowerCase().indexOf(k) >= 0 || (squash(k).length > 0 && squash(t).indexOf(squash(k)) >= 0); };
+    var missing = q.split(/\s+/).filter(function (k) { return !has(lab, k); });
     if (missing.length) {
       var shown = String(item.fields).split('\n').map(function (f) { return f.split('\t'); }).filter(function (f) {
-        var t = String(f[1] || '').toLowerCase();
-        return missing.some(function (k) { return t.indexOf(k) >= 0; });
+        var t = String(f[1] || '');
+        return missing.some(function (k) { return has(t, k); });
       });
       if (shown.length) out += '<div class="cse-option-more">' + shown.map(function (f) { return escape(f[0]) + ': ' + escape(f[1]); }).join(' · ') + '</div>';
     }
@@ -155,6 +227,8 @@ $(document).on('click', '.cse-copy-link', function (e) {
 });
 $(document).on('shiny:connected', function () {
   Shiny.addCustomMessageHandler('cse_title', function (m) { document.title = m.title; });
+  Shiny.addCustomMessageHandler('cse_scroll', function (m) {
+    var el = document.getElementById(m.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   Shiny.addCustomMessageHandler('orcs_placeholders', function (m) {
     Object.keys(m).forEach(function (id) {
       var el = document.getElementById(id); var sz = el && el.selectize; if (!sz) return;
@@ -192,8 +266,12 @@ search_box <- function(id, placeholder, extra = list()) selectizeInput(id, NULL,
 
 PLOT_COLOURS <- c(depleted = "#2166ac", enriched = "#b2182b", not_given = "#e08214", not_hit = "#c8c8c8",
                   essential = "#4d4d4d")
+PICK_COLOUR <- "#1b7f6b"
+.pick_label <- function(ax, ay) list(showarrow = TRUE, arrowhead = 6, arrowsize = 1.4, arrowwidth = 2, arrowcolor = PICK_COLOUR,
+                                     ax = ax, ay = ay, font = list(size = 13), bgcolor = "rgba(255,255,255,0.95)",
+                                     bordercolor = PICK_COLOUR, borderwidth = 1.5, borderpad = 3)
 
-rank_plotly <- function(r, wording) {
+rank_plotly <- function(r, wording, screen_title = NULL) {
   w <- .wtext(wording); pts <- r$points
   legend <- c(depleted = w("label_depleted"), enriched = w("label_enriched"), not_given = w("label_not_given"), not_hit = w("label_not_hit"), essential = w("col_common_essential"))
   fig <- plot_ly(source = "rank")
@@ -207,19 +285,37 @@ rank_plotly <- function(r, wording) {
   if (nrow(lab)) {
     mid_rank <- stats::median(pts$rank)
     lab[, `:=`(ax = fifelse(rank < mid_rank, 30, -30), ay = rep_len(c(-18, -38), .N))]
+    lab <- rbind(lab[!(highlight %in% TRUE)], lab[highlight %in% TRUE])
     if (isTRUE(r$score_log)) lab[, score := log10(score)]
-    fig <- add_annotations(fig, data = lab, x = ~rank, y = ~score, text = ~symbol, showarrow = TRUE, arrowhead = 0,
-                           ax = ~ax, ay = ~ay, font = list(size = 11), bgcolor = "rgba(255,255,255,0.8)")
+    oth <- lab[!(highlight %in% TRUE)]; pk <- lab[highlight %in% TRUE]
+    if (nrow(oth)) fig <- add_annotations(fig, data = oth, x = ~rank, y = ~score, text = ~symbol, showarrow = TRUE, arrowhead = 0,
+                                          ax = ~ax, ay = ~ay, font = list(size = 11), bgcolor = "rgba(255,255,255,0.8)")
+    if (nrow(pk)) {
+      ys <- if (isTRUE(r$score_log)) log10(pts$score) else pts$score; yr <- range(ys, na.rm = TRUE)
+      for (i in seq_len(nrow(pk))) {
+        low <- pk$rank[i] <= mid_rank; yf <- if (diff(yr) > 0) (pk$score[i] - yr[1]) / diff(yr) else 0.5
+        ay <- if (low) (if (yf < 0.1) -50 else 50) else (if (yf > 0.9) 50 else -50)
+        fig <- do.call(add_annotations, c(list(fig, data = pk[i], x = ~rank, y = ~score, text = ~paste0("<b>", symbol, "</b>")),
+                                          .pick_label(if (low) 70 else -70, ay)))
+      }
+    }
   }
   fig <- .list_ring(fig, pts, "rank", "score")
   hl <- pts[highlight == TRUE]
   if (nrow(hl)) fig <- add_trace(fig, data = hl, x = ~rank, y = ~score, type = "scatter", mode = "markers", showlegend = FALSE,
-                                 marker = list(size = 14, color = "rgba(0,0,0,0)", line = list(color = "#000000", width = 2)),
+                                 marker = list(size = 14, color = "rgba(0,0,0,0)", line = list(color = PICK_COLOUR, width = 2.5)),
                                  text = ~hover, hoverinfo = "text", customdata = ~identifier_id)
   fig <- layout(fig, xaxis = list(title = w("rank_axis_rank"), zeroline = FALSE),
                 yaxis = c(list(title = r$score_name), if (isTRUE(r$score_log)) list(type = "log")),
-                legend = list(orientation = "h", y = -0.18), margin = list(t = 10))
+                legend = list(orientation = "h", y = -0.18), margin = list(t = 10),
+                meta = .gene_meta(hl, hl$rank, if (isTRUE(r$score_log)) log10(hl$score) else hl$score, screen_title))
   config(fig, displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d", "toImage"))
+}
+
+.gene_meta <- function(hl, x, y, screen_title = NULL) {
+  m <- c(if (length(screen_title)) list(cse_screen = screen_title),
+         if (!is.null(hl) && nrow(hl)) list(cse_gene = list(symbol = hl$symbol[1], text = hl$hover[1], x = x[1], y = y[1])))
+  if (length(m)) m else NULL
 }
 
 .list_ring <- function(fig, pts, xcol, ycol) {
@@ -230,7 +326,7 @@ rank_plotly <- function(r, wording) {
             text = d$hover, hoverinfo = "text", customdata = d$identifier_id)
 }
 
-volcano_plotly <- function(v, wording) {
+volcano_plotly <- function(v, wording, screen_title = NULL) {
   w <- .wtext(wording); pts <- v$points
   legend <- c(depleted = w("label_depleted"), enriched = w("label_enriched"), not_given = w("label_not_given"), not_hit = w("label_not_hit"), essential = w("col_common_essential"))
   fig <- plot_ly(source = "volcano")
@@ -247,11 +343,15 @@ volcano_plotly <- function(v, wording) {
     yr <- range(pts$y, na.rm = TRUE)
     lab[, `:=`(ax = fifelse(x < mid_x, 30, -30), ay = rep_len(c(-18, -38), .N))]
     lab[y > yr[2] - 0.1 * diff(yr), ay := rep_len(c(22, 42), .N)]
+    lab <- rbind(lab[!(highlight %in% TRUE)], lab[highlight %in% TRUE])
   }
   x_at <- function(x) if (isTRUE(v$x_log)) log10(x) else x
-  ann <- if (nrow(lab)) lapply(seq_len(nrow(lab)), function(i) list(x = x_at(lab$x[i]), y = lab$y[i], text = lab$symbol[i], showarrow = TRUE,
-                                                                   arrowhead = 0, ax = lab$ax[i], ay = lab$ay[i], font = list(size = 11),
-                                                                   bgcolor = "rgba(255,255,255,0.8)")) else list()
+  ann <- if (nrow(lab)) lapply(seq_len(nrow(lab)), function(i) {
+    a <- list(x = x_at(lab$x[i]), y = lab$y[i], text = lab$symbol[i], showarrow = TRUE, arrowhead = 0, ax = lab$ax[i], ay = lab$ay[i],
+              font = list(size = 11), bgcolor = "rgba(255,255,255,0.8)")
+    if (isTRUE(lab$highlight[i])) a <- modifyList(a, c(list(text = paste0("<b>", lab$symbol[i], "</b>")),
+                                                       .pick_label(2 * lab$ax[i] + sign(lab$ax[i]) * 10, 2 * lab$ay[i] + sign(lab$ay[i]) * 10)))
+    a }) else list()
   dash <- list(dash = "dash", color = "#999999", width = 1)
   x0 <- if (is.null(v$x_no_change)) 0 else v$x_no_change
   shapes <- list(list(type = "line", x0 = x0, x1 = x0, y0 = 0, y1 = 1, yref = "paper", line = dash))
@@ -273,9 +373,9 @@ volcano_plotly <- function(v, wording) {
   fig <- .list_ring(fig, pts, "x", "y")
   hl <- pts[highlight == TRUE]
   if (nrow(hl)) fig <- add_trace(fig, data = hl, x = ~x, y = ~y, type = "scatter", mode = "markers", showlegend = FALSE,
-                                 marker = list(size = 14, color = "rgba(0,0,0,0)", line = list(color = "#000000", width = 2)),
+                                 marker = list(size = 14, color = "rgba(0,0,0,0)", line = list(color = PICK_COLOUR, width = 2.5)),
                                  text = ~hover, hoverinfo = "text", customdata = ~identifier_id)
-  fig <- layout(fig, shapes = shapes, annotations = ann,
+  fig <- layout(fig, shapes = shapes, annotations = ann, meta = .gene_meta(hl, x_at(hl$x), hl$y, screen_title),
                 xaxis = c(list(title = v$x_name, zeroline = FALSE), if (isTRUE(v$x_log)) list(type = "log"),
                           if (!is.null(x_range)) list(range = x_range)),
                 yaxis = list(title = v$y_axis),
@@ -283,7 +383,7 @@ volcano_plotly <- function(v, wording) {
   config(fig, displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d", "toImage"))
 }
 
-depmap_plotly <- function(d, wording) {
+depmap_plotly <- function(d, wording, screen_title = NULL) {
   w <- .wtext(wording); pts <- copy(d$points); lev <- d$lineages
   pts[, row := match(lineage_group, rev(lev))]
   pts[, yj := row + ((seq_len(.N) * 0.6180339887) %% 1 - 0.5) * 0.56]
@@ -322,7 +422,7 @@ depmap_plotly <- function(d, wording) {
                 yaxis = list(title = "", tickmode = "array", tickvals = seq_along(lev), ticktext = rev(d$labels), range = c(0.4, length(lev) + 0.6),
                              automargin = TRUE, showgrid = FALSE),
                 legend = list(orientation = "h", x = 1, xanchor = "right", y = 1.01, yanchor = "bottom"),
-                margin = list(t = 30, r = 30, b = 100))
+                margin = list(t = 30, r = 30, b = 100), meta = .gene_meta(NULL, NULL, NULL, screen_title))
   config(fig, displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d", "toImage"))
 }
 
@@ -350,14 +450,25 @@ fitness_plotly <- function(f, wording) {
   config(fig, displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d", "toImage"))
 }
 
-plot_download_menu <- function(plot_id, filename) {
+plot_download_menu <- function(plot_id, filename, gene = NULL) {
   item <- function(fmt, label) tags$li(tags$a(class = "dropdown-item cse-dl-item", href = "#", `data-plot` = plot_id,
                                               `data-format` = fmt, `data-filename` = filename,
+                                              `data-symbol` = if (length(gene)) gsub("[^A-Za-z0-9._-]", "_", gene),
                                               `data-missing` = w("download_pdf_missing"), `data-failed` = w("download_failed"), label))
+  view <- function(value, label, checked) div(class = "form-check",
+    tags$input(class = "form-check-input", type = "radio", name = paste0(plot_id, "_dl_view"), id = paste0(plot_id, "_dl_view_", value),
+               value = value, checked = if (checked) NA),
+    tags$label(class = "form-check-label", `for` = paste0(plot_id, "_dl_view_", value), label))
   div(class = "dropdown text-end mb-1",
       tags$button(class = "btn btn-sm btn-outline-secondary dropdown-toggle", type = "button", `data-bs-toggle` = "dropdown",
-                  `aria-expanded` = "false", icon("download"), w("download_plot")),
-      tags$ul(class = "dropdown-menu dropdown-menu-end",
+                  `data-bs-auto-close` = "outside", `aria-expanded` = "false", icon("download"), w("download_plot")),
+      tags$ul(class = "dropdown-menu dropdown-menu-end cse-dl-menu",
+              if (length(gene)) tags$li(div(class = "dropdown-item-text", div(class = "form-check",
+                tags$input(class = "form-check-input cse-dl-gene", type = "checkbox", id = paste0(plot_id, "_dl_gene"), checked = NA),
+                tags$label(class = "form-check-label", `for` = paste0(plot_id, "_dl_gene"), .fill(w("download_gene_details"), list(symbol = gene)))))),
+              tags$li(class = "cse-dl-zoom", hidden = NA, div(class = "dropdown-item-text",
+                view("shown", w("download_view_shown"), TRUE), view("full", w("download_view_full"), FALSE))),
+              tags$li(class = "cse-dl-sep", hidden = if (!length(gene)) NA, tags$hr(class = "dropdown-divider")),
               item("png", w("download_png")), item("svg", w("download_svg")), item("pdf", w("download_pdf"))))
 }
 
@@ -388,8 +499,9 @@ example_gene_label <- function(org) .fill(w("page_example_gene"), list(symbol = 
 cse_ui <- function(cfg) {
   page_sidebar(
     title = div(class = "d-flex align-items-baseline flex-wrap gap-3",
-      tags$img(src = "logo/logo_header.svg", alt = "", class = "cse-logo"),
-      span(class = "cse-title", w("page_title")),
+      tags$a(id = "home_link", href = "#", class = "action-button cse-home", title = w("home_link_title"),
+        tags$img(src = "logo/logo_header.svg", alt = "", class = "cse-logo"),
+        span(class = "cse-title", w("page_title"))),
       div(class = "cse-species", radioButtons("species", w("species_switch"), inline = TRUE, selected = .sp(SPECIES[1]),
         choiceNames = lapply(SPECIES, function(o) tags$em(w(paste0("species_", o)))), choiceValues = .sp(SPECIES))),
       actionLink("about", w("page_about"), class = "cse-header-link"),
@@ -450,6 +562,7 @@ cse_server <- function(cfg) function(input, output, session) {
   upload_message <- reactiveVal(NULL)
   current_key <- reactiveVal(NULL)
   current_gene <- reactiveVal(NULL)
+  last_key <- reactiveVal(NULL)
   species <- reactiveVal(SPECIES[1])
   gene_list <- reactiveVal(NULL)
   list_only <- reactiveVal(FALSE)
@@ -469,15 +582,15 @@ cse_server <- function(cfg) function(input, output, session) {
     rbind(up, SCREEN_CHOICES[[.sp(species())]], fill = TRUE)
   })
   gene_options <- reactive(GENE_CHOICES[[.sp(species())]])
-  sync_screen_pick <- function() updateSelectizeInput(session, "screen_pick", choices = screen_options(),
-                                                      selected = if (is.null(current_key())) character() else current_key(), server = TRUE)
+  sync_screen_pick <- function() update_search_box(session, "screen_pick", choices = screen_options(),
+                                                   selected = if (is.null(current_key())) character() else current_key())
   observe(sync_screen_pick())
-  updateSelectizeInput(session, "gene_pick", choices = GENE_CHOICES[[1]], selected = character(), server = TRUE)
+  update_search_box(session, "gene_pick", choices = GENE_CHOICES[[1]], selected = character())
   set_species <- function(org) {
     org <- as.integer(org); if (!length(org) || is.na(org) || !(org %in% SPECIES) || identical(org, species())) return(invisible())
-    species(org); current_key(NULL); current_gene(NULL); clear_list()
+    species(org); current_key(NULL); current_gene(NULL); last_key(NULL); clear_list()
     updateRadioButtons(session, "species", selected = .sp(org))
-    updateSelectizeInput(session, "gene_pick", choices = GENE_CHOICES[[.sp(org)]], selected = character(), server = TRUE)
+    update_search_box(session, "gene_pick", choices = GENE_CHOICES[[.sp(org)]], selected = character())
     updateActionButton(session, "example", label = .fill(w("page_example"), list(id = cfg$examples[[.sp(org)]])))
     updateActionButton(session, "example_gene", label = example_gene_label(org))
     session$sendCustomMessage("orcs_placeholders", list(
@@ -492,7 +605,7 @@ cse_server <- function(cfg) function(input, output, session) {
   observeEvent(input$example, current_key(example_key()))
   observeEvent(input$example_main, current_key(example_key()))
   open_example_gene <- function() { g <- cfg$example_genes[[.sp(species())]]; current_key(NULL); current_gene(g)
-    updateSelectizeInput(session, "gene_pick", choices = gene_options(), selected = g, server = TRUE) }
+    update_search_box(session, "gene_pick", choices = gene_options(), selected = g) }
   observeEvent(input$example_gene, open_example_gene())
   observeEvent(input$example_gene_main, open_example_gene())
   observeEvent(input$gene_pick, current_gene(if (isTRUE(nzchar(input$gene_pick))) input$gene_pick else NULL), ignoreNULL = FALSE)
@@ -504,7 +617,7 @@ cse_server <- function(cfg) function(input, output, session) {
     if (!is.na(x$species)) set_species(x$species)
     if (!is.na(x$screen)) current_key(paste0("b", x$screen))
     if (!is.na(x$gene)) { current_gene(x$gene)
-      updateSelectizeInput(session, "gene_pick", choices = gene_options(), selected = x$gene, server = TRUE) }
+      update_search_box(session, "gene_pick", choices = gene_options(), selected = x$gene) }
     n <- link_note_text(x$skipped, WORDING); link_note(if (length(n)) n else NULL)
     link_view(isolate(view_query_now())); link_done(TRUE)
   }
@@ -531,15 +644,17 @@ cse_server <- function(cfg) function(input, output, session) {
     paste0(if (startsWith(k, "u")) "uploaded_", "screen_", current_screen()$meta$SCREEN_ID) }
   hidden_tag <- function() if (ess_mode() == "hide" && length(ess_ids())) "_without_common_essentials" else ""
   list_tag <- function() if (length(list_ids())) "_my_genes" else ""
+  marked_symbol <- function(pts) { x <- pts[highlight %in% TRUE, symbol]; if (length(x)) x[1] else NULL }
   output$rank_plot_ui <- renderUI({
     r <- rank_data()
     if (!r$available) return(p(class = "text-muted", r$text))
-    tagList(plot_download_menu("rank_plot", paste0("crispr_screen_explorer_rank_plot_", screen_stem(), hidden_tag(), list_tag())),
+    tagList(plot_download_menu("rank_plot", paste0("crispr_screen_explorer_rank_plot_", screen_stem(), hidden_tag(), list_tag()),
+                               gene = marked_symbol(r$points)),
             plotlyOutput("rank_plot", height = "420px"), p(class = "small text-muted mt-2", r$caption))
   })
   output$rank_plot <- renderPlotly({
     r <- rank_data(); req(r$available)
-    rank_plotly(r, WORDING)
+    rank_plotly(r, WORDING, screen_title = screen_title_now())
   })
   session$userData$plotlyShinyEventIDs <- unique(c(session$userData$plotlyShinyEventIDs, "plotly_click-rank", "plotly_click-volcano",
                                                     "plotly_click-fitness"))
@@ -547,7 +662,7 @@ cse_server <- function(cfg) function(input, output, session) {
   open_clicked <- function(id) {
     if (length(id) == 1 && id %in% gene_options()$value) {
       current_gene(id)
-      updateSelectizeInput(session, "gene_pick", choices = gene_options(), selected = id, server = TRUE)
+      update_search_box(session, "gene_pick", choices = gene_options(), selected = id)
     }
   }
   observeEvent(clicked("rank"), open_clicked(clicked("rank")$customdata))
@@ -557,12 +672,13 @@ cse_server <- function(cfg) function(input, output, session) {
   output$volcano_plot_ui <- renderUI({
     v <- volcano_data()
     if (!v$available) return(p(class = "text-muted", v$text))
-    tagList(plot_download_menu("volcano_plot", paste0("crispr_screen_explorer_volcano_plot_", screen_stem(), hidden_tag(), list_tag())),
+    tagList(plot_download_menu("volcano_plot", paste0("crispr_screen_explorer_volcano_plot_", screen_stem(), hidden_tag(), list_tag()),
+                               gene = marked_symbol(v$points)),
             plotlyOutput("volcano_plot", height = "420px"), p(class = "small text-muted mt-2", v$caption))
   })
   output$volcano_plot <- renderPlotly({
     v <- volcano_data(); req(v$available)
-    volcano_plotly(v, WORDING)
+    volcano_plotly(v, WORDING, screen_title = screen_title_now())
   })
   observeEvent(clicked("volcano"), open_clicked(clicked("volcano")$customdata))
 
@@ -575,7 +691,7 @@ cse_server <- function(cfg) function(input, output, session) {
             plotlyOutput("depmap_plot", height = paste0(max(420, 130 + 24 * length(d$lineages)), "px")),
             p(class = "small text-muted mt-2", d$caption))
   })
-  output$depmap_plot <- renderPlotly({ d <- depmap_data(); req(d$available); depmap_plotly(d, WORDING) })
+  output$depmap_plot <- renderPlotly({ d <- depmap_data(); req(d$available); depmap_plotly(d, WORDING, screen_title = screen_title_now()) })
   gene_info_view <- reactive({ g <- current_gene(); req(g); gene_overview(CON, g, WORDING) })
   fitness_data <- reactive({ g <- current_gene(); req(g); fitness_gene(CON, g, WORDING, P$fitness, n_human = N_BY_ORG[["9606"]]) })
   output$fitness_ui <- renderUI({
@@ -678,15 +794,19 @@ cse_server <- function(cfg) function(input, output, session) {
     div(class = "d-flex justify-content-end mb-1", gene_screens_download_menu()),
     div(class = "cse-scroll-box", DTOutput("gene_page_screens")),
     p(class = "small text-muted mt-2", if (human) paste(w("gene_screens_source_depmap"), w("gene_screens_source_orcs")) else w("gene_screens_source_orcs")))
-  gene_summary_ui <- function(gid, symbol, gi, human) {
-    s <- gene_summary(CON, gid, gi$n_of_m, WORDING, essentials = ESS_IDS, human = human); pt <- s$parts
-    key <- paste(paste0(pt$label, " ", format(pt$n, big.mark = ",", trim = TRUE)), collapse = ", ")
+  kind_label <- function(kind) span(class = paste0("cse-kind cse-kind-", kind), w(paste0("kind_", kind)))
+  donut_svg <- function(s, size = 88) {
+    pt <- s$parts; key <- paste(paste0(pt$label, " ", format(pt$n, big.mark = ",", trim = TRUE)), collapse = ", ")
     r <- 24; circ <- 2 * pi * r; start <- c(0, cumsum(pt$n))[seq_len(nrow(pt))]
     rings <- if (s$N == 0) sprintf('<circle cx="32" cy="32" r="%d" stroke="%s"/>', r, PLOT_COLOURS[["not_hit"]])
              else paste(vapply(which(pt$n > 0), function(i) sprintf('<circle cx="32" cy="32" r="%d" stroke="%s" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f"/>',
                           r, PLOT_COLOURS[[pt$group[i]]], circ * pt$n[i] / s$N, circ, -circ * start[i] / s$N), ""), collapse = "")
-    svg <- sprintf('<svg class="cse-donut" width="88" height="88" viewBox="0 0 64 64" role="img" aria-label="%s"><g transform="rotate(-90 32 32)" fill="none" stroke-width="10">%s</g><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="600" fill="#212529">%s</text></svg>',
-                   htmltools::htmlEscape(paste0(s$line, ": ", key), attribute = TRUE), rings, format(s$N, big.mark = ","))
+    sprintf('<svg class="cse-donut%s" width="%d" height="%d" viewBox="0 0 64 64" role="img" aria-label="%s"><g transform="rotate(-90 32 32)" fill="none" stroke-width="10">%s</g><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="600" fill="#212529">%s</text></svg>',
+            if (size < 88) " cse-donut-small" else "", size, size, htmltools::htmlEscape(paste0(s$line, ": ", key), attribute = TRUE), rings, format(s$N, big.mark = ","))
+  }
+  gene_summary_ui <- function(gid, symbol, gi, human) {
+    s <- gene_summary(CON, gid, gi$n_of_m, WORDING, essentials = ESS_IDS, human = human); pt <- s$parts
+    svg <- donut_svg(s)
     notes <- c(gi$notes, if (!human) w("not_human_note"))
     info <- if (length(notes)) popover(tags$button(id = "gene_notes_info", type = "button", class = "cse-info", `aria-label` = w("gene_notes_label"),
                                                    title = w("gene_notes_label"), "i"),
@@ -716,9 +836,10 @@ cse_server <- function(cfg) function(input, output, session) {
     g <- dbGetQuery(CON, "SELECT symbol, aliases, organism_id FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?", params = list(gid))
     g$symbol[1] <- gene_name(gid)
     al <- if (nrow(g) && .present(g$aliases[1])) .fill(w("gene_card_aliases"), list(aliases = paste(strsplit(g$aliases[1], "|", fixed = TRUE)[[1]], collapse = ", "))) else w("gene_card_no_aliases")
-    title <- tagList(span(class = "cse-gene-symbol", g$symbol[1]),
+    title <- tagList(kind_label("gene"), span(class = "cse-gene-symbol", g$symbol[1]),
                      span(class = "cse-gene-sub", paste0(" \u00b7 ", .fill(w("gene_card_entrez"), list(id = gid)), " \u00b7 ", al)))
     tagList(
+      uiOutput("path_bar"),
       fold_box("gene_card_fold", "gene_card", title, "gene_card_fold_link",
         div(class = "small cse-copy-float", copy_link_button(view_query_now())),
         gene_summary_ui(gid, g$symbol[1], gi, human)),
@@ -740,7 +861,7 @@ cse_server <- function(cfg) function(input, output, session) {
   output$gene_depmap_plot <- renderPlotly({ d <- gene_depmap_data(); req(d$available); depmap_plotly(d, WORDING) })
   observeEvent(input$fold_gene_depmap, accordion_panel_close("depmap_fold", "gene_depmap"))
   observeEvent(input$gene_link, { g <- input$gene_link; req(isTRUE(nzchar(g))); current_key(NULL); current_gene(g)
-    updateSelectizeInput(session, "gene_pick", choices = gene_options(), selected = g, server = TRUE) })
+    update_search_box(session, "gene_pick", choices = gene_options(), selected = g) })
   gene_page_full <- reactive(gene_screen_table(gene_info_view()$screens, WORDING, human = species() == 9606L))
   gene_page_table <- reactive(gene_page_full())
   output$gene_page_screens <- renderDT(datatable(gene_page_table(), rownames = FALSE, filter = "top", selection = "single", class = "compact hover cse-click-rows",
@@ -770,18 +891,20 @@ cse_server <- function(cfg) function(input, output, session) {
     if (is.null(current_key())) {
       return(tagList(card(fill = FALSE, card_body(p(w("page_hint")),
                             div(class = "d-flex flex-wrap gap-2",
-                              actionButton("example_gene_main", example_gene_label(species()), class = "btn-primary"),
-                              actionButton("example_main", .fill(w("page_example"), list(id = cfg$examples[[.sp(species())]])), class = "btn-outline-primary")))),
+                              actionButton("example_gene_main", example_gene_label(species()), class = "cse-btn-gene"),
+                              actionButton("example_main", .fill(w("page_example"), list(id = cfg$examples[[.sp(species())]])), class = "cse-btn-screen")))),
                      uiOutput("list_panel"), uiOutput("gene_panel")))
     }
     s <- current_screen(); m <- s$meta
     dt <- direction_text(s, CON, WORDING, REFS)
     tagList(
-      uiOutput("back_bar"),
+      uiOutput("path_bar"),
+      uiOutput("gene_panel"),
       accordion(id = "summary_fold", open = TRUE,
         accordion_panel(value = "summary",
-          title = paste(c(w("page_summary_heading"), m$AUTHOR, m$SCREEN_ID, if (startsWith(current_key(), "u")) w("page_source_uploaded")),
-                        collapse = " · "),
+          title = tagList(kind_label("screen"),
+                          paste(c(w("page_summary_heading"), m$AUTHOR, m$SCREEN_ID, if (startsWith(current_key(), "u")) w("page_source_uploaded")),
+                                collapse = " · ")),
           div(class = "text-end small", copy_link_button(view_query(species(), current_key(), NULL)),
               if (startsWith(current_key(), "u")) div(class = "text-muted", w("copy_link_upload"))),
           tableOutput("summary"),
@@ -790,7 +913,6 @@ cse_server <- function(cfg) function(input, output, session) {
               p(dt$source), if (!is.na(dt$comparison)) p(dt$comparison), if (!is.na(dt$design_note)) p(class = "text-warning", dt$design_note)),
           actionLink("fold_summary", label = NULL, class = "cse-fold-arrow",
                      title = w("summary_fold_link"), `aria-label` = w("summary_fold_link")))),
-      uiOutput("gene_panel"),
       uiOutput("list_panel"),
       accordion(id = "plots_fold", open = TRUE,
         accordion_panel(value = "plots", title = w("page_plots_heading"),
@@ -832,7 +954,8 @@ cse_server <- function(cfg) function(input, output, session) {
     title = .fill(w("browse_heading"), list(n = format(nrow(browse_rows()), big.mark = ","))), easyClose = TRUE, footer = modalButton(w("page_close")), size = "xl",
     DTOutput("browse_table"))))
   output$browse_table <- renderDT(datatable(browse_rows()[, !"value"], rownames = FALSE, filter = "top", selection = "single",
-                                            class = "compact hover cse-click-rows", options = list(pageLength = 15, scrollX = TRUE, columnDefs = DT_LEFT, rowCallback = ROW_TIP)), server = TRUE)
+                                            class = "compact hover cse-click-rows", options = list(pageLength = 15, scrollX = TRUE, columnDefs = DT_LEFT, rowCallback = ROW_TIP)),
+                                  server = TRUE, funcFilter = loose_dt_filter)
   observeEvent(input$browse_table_rows_selected, {
     i <- input$browse_table_rows_selected; b <- browse_rows()
     if (length(i) == 1 && i <= nrow(b)) { current_key(b$value[i]); removeModal() }
@@ -879,9 +1002,39 @@ cse_server <- function(cfg) function(input, output, session) {
   output$gene_table <- renderDT(datatable(table_data(), rownames = FALSE, filter = "top", class = "compact hover",
                                           options = list(pageLength = 25, scrollX = TRUE, columnDefs = DT_LEFT)), server = TRUE)
 
-  output$back_bar <- renderUI({ g <- current_gene(); if (is.null(g)) return(NULL)
-    div(class = "mb-2", actionLink("back_to_gene", .fill(w("back_to_gene"), list(symbol = gene_name(g))))) })
-  observeEvent(input$back_to_gene, current_key(NULL))
+  screen_path_text <- function(key, meta, word = TRUE) {
+    id <- if (startsWith(key, "u")) .fill(w("path_screen_upload"), list(id = meta$SCREEN_ID))
+          else if (word) .fill(w("path_screen"), list(id = meta$SCREEN_ID)) else as.character(meta$SCREEN_ID)
+    paste(c(id, if (.present(meta$AUTHOR)) meta$AUTHOR), collapse = " \u00b7 ")
+  }
+  key_meta <- function(key) if (startsWith(key, "u")) uploads()[[key]]$meta
+    else dbGetQuery(CON, "SELECT SCREEN_ID, AUTHOR FROM screens WHERE SCREEN_ID = ?", params = list(as.integer(substring(key, 2))))
+  screen_title_now <- reactive({ k <- current_key(); req(k); screen_path_text(k, current_screen()$meta) })
+  key_held <- function(key) !is.null(key) && (startsWith(key, "b") || key %in% names(uploads()))
+  to_gene_page <- function() { last_key(current_key()); current_key(NULL) }
+  output$path_bar <- renderUI({
+    g <- current_gene(); k <- current_key()
+    if (is.null(g) && is.null(k)) return(NULL)
+    gene_part <- if (!is.null(g)) {
+      if (is.null(k)) span(class = "cse-path-gene", gene_name(g))
+      else actionLink("path_gene", gene_name(g), class = "cse-path-gene", title = .fill(w("path_gene_title"), list(symbol = gene_name(g))))
+    }
+    if (!is.null(k)) {
+      scr <- screen_path_text(k, current_screen()$meta)
+      return(tags$nav(class = "cse-path", `aria-label` = w("path_label"),
+                      gene_part, if (!is.null(gene_part)) span(class = "cse-path-sep", `aria-hidden` = "true", "\u203a"),
+                      span(class = "cse-path-screen", `aria-current` = "page", scr)))
+    }
+    lk <- last_key()
+    tags$nav(class = "cse-path", `aria-label` = w("path_label"), gene_part,
+             if (key_held(lk)) actionLink("path_last_screen", .fill(w("path_last_screen"), list(screen = screen_path_text(lk, key_meta(lk), word = FALSE))), class = "cse-path-last"))
+  })
+  observeEvent(input$path_gene, to_gene_page())
+  observeEvent(input$home_link, {
+    current_key(NULL); current_gene(NULL); last_key(NULL)
+    update_search_box(session, "gene_pick", choices = gene_options(), selected = character())
+  })
+  observeEvent(input$path_last_screen, { lk <- last_key(); if (key_held(lk)) current_key(lk) })
   output$gene_panel <- renderUI({
     gid <- current_gene(); if (is.null(gid)) return(NULL)
     gi <- gene_info_view()
@@ -891,22 +1044,28 @@ cse_server <- function(cfg) function(input, output, session) {
     sym <- dbGetQuery(CON, "SELECT symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?", params = list(gid))$symbol
     nm <- gi$n_of_m; x <- if (nm$M > 0) 100 * nm$N / nm$M else 0
     line <- .fill(w("gene_hits_line"), list(N = nm$N, M = nm$M, pct = if (x > 0 && x < 1) "<1" else as.character(round(x))))
+    scr <- if (has_screen) { k <- current_key(); .fill(w(if (startsWith(k, "u")) "path_screen_upload" else "path_screen"), list(id = current_screen()$meta$SCREEN_ID)) } else ""
     accordion(id = "gene_fold", open = TRUE,
-      accordion_panel(value = "gene", title = .fill(w("page_gene_heading_screen"), list(symbol = gene_name(gid), id = gid)),
+      accordion_panel(value = "gene", title = tagList(kind_label("gene"), .fill(w("page_gene_heading_screen"), list(symbol = gene_name(gid), id = gid, screen = scr))),
         div(class = "small cse-copy-float", copy_link_button(view_query_now())),
-        if (has_screen) {
-          if (nrow(here)) uiOutput("gene_here")
-          else if (!.click_species(current_screen()$meta)) p(w("page_gene_not_human"))
-          else if (hits_only) p(w("page_gene_not_listed_hits_only"))
-          else p(.not_tested_text(current_screen(), sym, gid, WORDING))
-        },
-        div(class = "cse-here-line", paste0(line, ". "),
-            actionLink("open_gene_page", .fill(w("open_gene_page"), list(symbol = gene_name(gid))))),
+        div(class = "cse-gene-cols",
+          div(class = "cse-gene-here-col",
+            if (has_screen) {
+              if (nrow(here)) tagList(uiOutput("gene_here"), uiOutput("gene_rank"))
+              else if (!.click_species(current_screen()$meta)) p(w("page_gene_not_human"))
+              else if (hits_only) p(w("page_gene_not_listed_hits_only"))
+              else p(.not_tested_text(current_screen(), sym, gid, WORDING))
+            }),
+          div(class = "cse-gene-across-col",
+            div(class = "cse-donut-row cse-donut-row-small",
+                HTML(donut_svg(gene_summary(CON, gid, nm, WORDING, essentials = ESS_IDS, human = species() == 9606L), size = 48)),
+                div(class = "cse-here-line", paste0(line, ". "),
+                    actionLink("open_gene_page", .fill(w("open_gene_page"), list(symbol = gene_name(gid)))))))),
         actionLink("fold_gene", label = NULL, class = "cse-fold-arrow",
                    title = w("gene_fold_link"), `aria-label` = w("gene_fold_link"))))
   })
   observeEvent(input$fold_gene, accordion_panel_close("gene_fold", "gene"))
-  observeEvent(input$open_gene_page, current_key(NULL))
+  observeEvent(input$open_gene_page, to_gene_page())
   output$gene_here <- renderUI({
     h <- gene_in_screen(current_screen(), current_gene()); req(nrow(h))
     sc <- current_screen()$scores[order(score)]; nms <- .score_names(sc)
@@ -916,9 +1075,28 @@ cse_server <- function(cfg) function(input, output, session) {
       col <- if (grp == "not_hit") "#6c757d" else PLOT_COLOURS[[grp]]
       div(class = "cse-chips",
         span(class = "cse-chip", style = paste0("border-color: ", col, "; color: ", col, "; font-weight: 600;"), .fill(w("gene_here_hit"), list(value = val))),
-        lapply(seq_along(nms), function(j) { v <- h[[paste0("score_", sc$score[j])]][i]
-          span(class = "cse-chip", paste(nms[j], if (is.na(v)) "\u2013" else format(v, digits = 4, drop0trailing = TRUE))) }))
+        lapply(seq_along(nms), function(j) { col_j <- paste0("score_", sc$score[j]); v <- h[[col_j]][i]
+          txt <- if (is.na(v)) "\u2013"
+                 else if (sc$score_type[j] %in% RANK_POSITION_TYPES)
+                   rank_position_text(v, current_screen()$genes[[col_j]], identical(current_screen()$meta$view_kind, "hits_only"))
+                 else format(v, digits = 4, drop0trailing = TRUE)
+          span(class = "cse-chip", paste(nms[j], txt)) }))
     })
+  })
+  output$gene_rank <- renderUI({
+    g <- current_gene(); req(g, current_key())
+    v <- gene_rank_view(current_screen(), rank_base(), g, gene_name(g), WORDING)
+    if (!length(v$lines) && is.null(v$text)) return(NULL)
+    div(class = "cse-rank",
+        lapply(seq_along(v$chips), function(i) tagList(div(class = "cse-chips cse-rank-chips", span(class = "cse-chip", v$chips[i])),
+                                                       div(class = "cse-rank-line", v$lines[i]))),
+        if (!is.null(v$note)) p(class = "small text-muted mb-1", v$note),
+        if (length(v$lines) && isTRUE(v$in_plot)) actionLink("show_rank_plot", w("gene_rank_see_plot"), class = "small"),
+        if (!is.null(v$text)) p(class = "text-muted small mb-0", v$text))
+  })
+  observeEvent(input$show_rank_plot, {
+    accordion_panel_open("plots_fold", "plots"); nav_select("plot_tabs", "rank")
+    session$sendCustomMessage("cse_scroll", list(id = "plots_fold"))
   })
   close_btn <- function() modalButton(w("page_close"))
   observeEvent(input$about, showModal(modalDialog(
@@ -929,7 +1107,7 @@ cse_server <- function(cfg) function(input, output, session) {
     title = w("page_cite"), easyClose = FALSE, footer = close_btn(), size = "l",
     cite_content(WORDING, software_citations(wording = WORDING), app_cite = APP_CITE))))
 
-  invisible(list(tab_title_now, gene_depmap_data, gene_page_table, gene_screens_rows, gene_screens_name, species, link_note, link_done, apply_link, view_query_now, browse_rows, gene_list, list_match, list_ids, current_screen, current_key, current_gene, uploads, upload_dirs, upload_message, screen_options, gene_info_view, rank_data, volcano_data, depmap_data, fitness_data, table_data, download_name, xlsx_name))
+  invisible(list(last_key, tab_title_now, gene_depmap_data, gene_page_table, gene_screens_rows, gene_screens_name, species, link_note, link_done, apply_link, view_query_now, browse_rows, gene_list, list_match, list_ids, current_screen, current_key, current_gene, uploads, upload_dirs, upload_message, screen_options, gene_info_view, rank_data, volcano_data, depmap_data, fitness_data, table_data, download_name, xlsx_name))
 }
 
 shinyApp(cse_ui(CFG), cse_server(CFG))

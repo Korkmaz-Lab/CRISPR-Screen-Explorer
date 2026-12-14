@@ -84,7 +84,7 @@ release:                        # the public repository and the registry the ima
   repository: "https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
   registry: "ghcr.io/korkmaz-lab"   # image address: registry/docker.image, tags app.version and latest
 app:
-  version: "0.2.0"              # shown in "About"
+  version: "0.3.0"              # shown in "About"
   contact: "akaragoz25@ku.edu.tr"   # contact e-mail shown in "About"; empty: no line
   people:                       # shown in "About" and in CITATION.cff, in this order; affiliations numbered by first use
     - name: "Arda Burak Karagöz"

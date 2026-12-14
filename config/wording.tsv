@@ -344,7 +344,27 @@ gene_card_no_aliases	gene page, gene card	Aliases: none listed
 gene_depmap_heading	gene page box	DepMap: {symbol} across cell lines
 gene_depmap_fold_link	gene page, fold arrow	Fold the DepMap plot
 gene_list_drawer_hint	side panel, gene list drawer	(paste up to {cap} genes)
-back_to_gene	screen view, bar above the summary	← Back to {symbol}
+path_label	path bar above the main area (screen readers)	Where you are
+path_screen	path bar, the open screen	Screen {id}
+path_screen_upload	path bar, the open uploaded screen	Uploaded screen {id}
+path_last_screen	gene page, path bar, link back to the screen just left	Last screen: {screen} →
+path_gene_title	path bar, gene part (tooltip)	Open {symbol}’s gene page
+kind_gene	label on the gene card and the screen view's gene box	Gene
+kind_screen	label on the screen summary	Screen
+gene_rank_chip	screen view, gene box, rank chip	Rank {rank}/{n} by {score}
+gene_rank_chip_hits_only	screen view, gene box, rank chip (hits-only screen)	Rank {rank}/{n} listed hits by {score}
+gene_rank_more_depleted	screen view, gene box, under the rank chip	More depleted than {pct}% of {who}.
+gene_rank_more_enriched	screen view, gene box, under the rank chip	More enriched than {pct}% of {who}.
+gene_rank_higher	screen view, gene box, under the rank chip	Higher {score} than {pct}% of {who}.
+gene_rank_lower	screen view, gene box, under the rank chip	Lower {score} than {pct}% of {who}.
+gene_rank_who_all	screen view, gene box, under the rank chip	genes in this screen
+gene_rank_who_hits	screen view, gene box, under the rank chip (hits-only screen)	the listed hits in this screen
+rank_hover_plot_rank	rank plot, picked gene's hover box (common essentials hidden)	Rank in this plot: {rank} of {n} (common-essential genes hidden)
+gene_rank_none	screen view, gene box, no rank	Not ranked: this screen has no rank plot (see Plots).
+gene_rank_no_score	screen view, gene box, no rank	{symbol} has no {score} in this screen, so it is not ranked.
+gene_rank_see_plot	screen view, gene box, link to the rank plot	See it in the rank plot →
+gene_rank_plot_hidden	screen view, gene box, under the rank line	{symbol} is a DepMap common-essential gene, so the rank plot hides it.
+home_link_title	header, logo and name (tooltip)	Back to the opening page
 col_orcs_screen_id	gene screens table column	ORCS Screen ID
 gene_fact_ce_yes	gene page, summary fact (Homo sapiens)	DepMap common essential: yes
 gene_fact_ce_no	gene page, summary fact (Homo sapiens)	DepMap common essential: no
@@ -362,7 +382,7 @@ about_codep	about the data	The gene page also lists, for Homo sapiens genes, the
 gene_card_entrez	gene page, gene card heading	Entrez {id}
 codep_chip	gene page, chip that opens the co-dependency lists	Similar genes in DepMap
 gene_notes_label	gene page, info button (screen readers, tooltip)	More about these numbers
-page_gene_heading_screen	screen view, gene box heading	{symbol} · Entrez {id} · in this screen
+page_gene_heading_screen	screen view, gene box heading	{symbol} · Entrez {id} · result in {screen}
 gene_here_hit	screen view, gene box, first chip	Hit: {value}
 open_gene_page	screen view, gene box, link to the gene page	Open {symbol}’s gene page →
 row_open_screen	screens tables (gene page, browse window), row tooltip	Click to open this screen
@@ -379,3 +399,6 @@ about_diff_l_added	about the data	Added data.
 about_diff_added	about the data	DepMap gene effects, common-essential genes and co-dependencies come from DepMap; they are not part of ORCS.
 source_not_given_reviewed	not_given, signed score, reviewed	Direction not given: the sign of {score} was checked and has no single depleted-or-enriched meaning in this screen.
 source_not_given_reviewed_ref	not_given, signed score, reviewed	Direction not given: the sign of {score} was checked and has no single depleted-or-enriched meaning in this screen; see {reference}.
+download_gene_details	plot Download menu, tick box	Add {symbol}’s details
+download_view_shown	plot Download menu, while zoomed	As shown (zoomed view)
+download_view_full	plot Download menu, while zoomed	Full plot
