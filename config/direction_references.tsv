@@ -11,3 +11,15 @@ han2020_spheroids	Han K, et al. CRISPR screens in cancer spheroids identify 3D g
 xu2021_barbeko	Xu P, et al. Genome-wide interrogation of gene functions through base editor screens empowered by barcoded sgRNAs. Nat Biotechnol. 2021;39:1403-13.	10.1038/s41587-021-00944-1
 wei2020_sarscov2	Wei J, et al. Genome-wide CRISPR screens reveal host factors critical for SARS-CoV-2 infection. Cell. 2021;184:76-91.	10.1016/j.cell.2020.10.028
 hoshino2019_mitophagy	Hoshino A, et al. The ADP/ATP translocase drives mitophagy independent of nucleotide exchange. Nature. 2019;575:375-9.	10.1038/s41586-019-1667-4
+billmann2026_qgi	Billmann M, et al. Global genetic interaction network of a human cell maps conserved principles and informs functional interpretation of gene co-essentiality profiles. Cell. 2026;189:3736-59.	10.1016/j.cell.2026.03.044
+akla2026_egcg	Akla N, et al. CRISPR-based chemogenomic profiling reveals redox vulnerabilities to epigallocatechin-3-gallate and green tea polyphenol extract. Redox Biol. 2026;90:104047.	10.1016/j.redox.2026.104047
+tian2019_mageck_inc	Tian R, et al. CRISPR interference-based platform for multimodal genetic screens in human iPSC-derived neurons. Neuron. 2019;104:239-55.	10.1016/j.neuron.2019.07.014
+boggess2026_depolarization	Boggess SC, et al. A massively parallel CRISPR-based screening platform for modifiers of neuronal depolarization. Nat Commun. 2026;17.	10.1038/s41467-026-75882-0
+zhang2022_csn5i3	Zhang Y, et al. Adaptive exchange sustains cullin-RING ubiquitin ligase networks and proper licensing of DNA replication. Proc Natl Acad Sci U S A. 2022;119:e2205608119.	10.1073/pnas.2205608119
+stiff2024_tumoursphere	Stiff T, et al. CRISPR screens in 3D tumourspheres identified miR-4787-3p as a transcriptional start site miRNA essential for breast tumour-initiating cell growth. Commun Biol. 2024;7:859.	10.1038/s42003-024-06555-1
+witkowski2022_cd19	Witkowski MT, et al. NUDT21 limits CD19 levels through alternative mRNA polyadenylation in B cell acute lymphoblastic leukemia. Nat Immunol. 2022;23:1424-32.	10.1038/s41590-022-01314-y
+pinci2020_ctag	Pinci F, et al. C-tag TNF: a reporter system to study TNF shedding. J Biol Chem. 2020;295:18065-75.	10.1074/jbc.RA120.015248
+nokin2024_dt	Nokin MJ, et al. In vivo vulnerabilities to GPX4 and HDAC inhibitors in drug-persistent versus drug-resistant BRAF V600E lung adenocarcinoma. Cell Rep Med. 2024;5:101663.	10.1016/j.xcrm.2024.101663
+patel2023_slider	Patel LR, et al. Genome-wide CRISPR-Cas9 screen analyzed by SLIDER identifies network of repressor complexes that regulate TRIM24. iScience. 2023;26:107126.	10.1016/j.isci.2023.107126
+ryan2025_tdp43	Ryan VH, et al. Maintenance of neuronal TDP-43 expression requires axonal lysosome transport. eLife. 2025;14:104057.	10.7554/eLife.104057
+feldman2019_optical	Feldman D, et al. Optical pooled screens in human cells. Cell. 2019;179:787-99.	10.1016/j.cell.2019.09.016

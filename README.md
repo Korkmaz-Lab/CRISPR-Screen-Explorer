@@ -3,8 +3,8 @@
   CRISPR Screen Explorer
 </h1>
 
-CRISPR Screen Explorer is a web application for looking up genes across published CRISPR screens. It contains the **1,952**
-*Homo sapiens* and **205** *Mus musculus* screens of [BioGRID ORCS](https://orcs.thebiogrid.org/) release 2.0.18 and
+CRISPR Screen Explorer is a web application for looking up genes across published CRISPR screens. It contains the **2,325**
+*Homo sapiens* and **240** *Mus musculus* screens of [BioGRID ORCS](https://orcs.thebiogrid.org/) release 2.0.19 and
 gene dependency data from **DepMap 26Q3**.
 
 Developed in the [Functional Genomics Lab (Korkmaz Lab)](https://research.ku.edu.tr/korkmazlab/functional-genomics-laboratory/),
@@ -14,7 +14,7 @@ Koç University Research Center for Translational Medicine (KUTTAM).
 
 [Docker](https://docs.docker.com/get-docker/) must be installed and running on your machine.
 
-The Docker image contains the application and the 2.8 GB dataset; no further downloads or configuration are needed.
+The Docker image contains the application and the 3.2 GB dataset; no further downloads or configuration are needed.
 The container requires no network access after startup, and is available for Intel/AMD and Apple silicon.
 
 Start the application:
@@ -56,7 +56,7 @@ This repository contains the files used to build the Docker image:
 - `scripts/`: scripts loaded by the application
 - `Dockerfile`, `.dockerignore`
 
-The dataset (BioGRID ORCS 2.0.18 and DepMap 26Q3 in one SQLite file) is not included in this repository. It is
+The dataset (BioGRID ORCS 2.0.19 and DepMap 26Q3 in one SQLite file) is not included in this repository. It is
 distributed only in the Docker image.
 
 ## Data sources and citation

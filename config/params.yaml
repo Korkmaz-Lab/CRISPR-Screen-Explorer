@@ -7,20 +7,20 @@ project:
   timezone: Europe/Istanbul
 
 orcs:                           # the BioGRID ORCS release the data file was built from
-  release: "2.0.18"
+  release: "2.0.19"
   organism_id: 9606             # Homo sapiens
   organisms: [9606, 10090]      # organisms the data file holds (Homo sapiens, Mus musculus)
-  bundle_file: BIOGRID-ORCS-ALL-homo_sapiens-2.0.18.screens.tar.gz
-  bundle_url: https://downloads.thebiogrid.org/Download/BioGRID-ORCS/Release-Archive/BIOGRID-ORCS-2.0.18/BIOGRID-ORCS-ALL-homo_sapiens-2.0.18.screens.tar.gz
+  bundle_file: BIOGRID-ORCS-ALL-homo_sapiens-2.0.19.screens.tar.gz
+  bundle_url: https://downloads.thebiogrid.org/Download/BioGRID-ORCS/Release-Archive/BIOGRID-ORCS-2.0.19/BIOGRID-ORCS-ALL-homo_sapiens-2.0.19.screens.tar.gz
   missing_value: "-"            # how ORCS writes an empty score column
-  bundle_dir: data/raw/orcs_2.0.18/BIOGRID-ORCS-ALL-homo_sapiens-2.0.18
-  bundle_index: BIOGRID-ORCS-SCREEN_INDEX-2.0.18.index.tab.txt
+  bundle_dir: data/raw/orcs_2.0.19/BIOGRID-ORCS-ALL-homo_sapiens-2.0.19
+  bundle_index: BIOGRID-ORCS-SCREEN_INDEX-2.0.19.index.tab.txt
   mouse:                        # the Mus musculus screens of the same release
     organism_id: 10090
-    bundle_file: BIOGRID-ORCS-ALL-mus_musculus-2.0.18.screens.tar.gz
-    bundle_dir: data/raw/orcs_2.0.18/BIOGRID-ORCS-ALL-mus_musculus-2.0.18
-    bundle_index: BIOGRID-ORCS-SCREEN_INDEX-2.0.18.index.tab.txt
-    md5sums: data/raw/orcs_2.0.18/MD5SUMS_extracted_mus_musculus.txt
+    bundle_file: BIOGRID-ORCS-ALL-mus_musculus-2.0.19.screens.tar.gz
+    bundle_dir: data/raw/orcs_2.0.19/BIOGRID-ORCS-ALL-mus_musculus-2.0.19
+    bundle_index: BIOGRID-ORCS-SCREEN_INDEX-2.0.19.index.tab.txt
+    md5sums: data/raw/orcs_2.0.19/MD5SUMS_extracted_mus_musculus.txt
 
 paths:
   raw: data/raw
@@ -49,8 +49,8 @@ depmap:                         # the DepMap release used for common-essential g
     block: 500                  # genes per block of matrix sums (memory only)
 
 app_data:
-  db_file: data/processed/orcs_2.0.18_app.sqlite
-  max_file_gb: 3.0              # largest size the data file may reach
+  db_file: data/processed/orcs_2.0.19_app.sqlite
+  max_file_gb: 3.5              # largest size the data file may reach
   sign_conventions: config/sign_conventions.tsv   # score type and method -> which sign means depleted or enriched
   direction_references: config/direction_references.tsv   # the papers the app cites for a score's direction
   wording: config/wording.tsv                 # all text the app shows
@@ -69,9 +69,10 @@ logo:
 fitness:                        # a gene across the knockout fitness screens (picked by this rule, not by ID)
   library_methodology: "Knockout"
   screen_type: "Negative Selection"
-  setup: "Timecourse"
+  setup: "In Vitro Proliferation"
   phenotype: "cell proliferation"   # and no condition (a knockout background makes a synthetic-lethality screen)
   min_genes: 15000              # genome-wide-sized gene list
+  exclude_screens: [2502, 2503, 2506, 2507]  # fit the rule by their ORCS labels, but compare kidney organoid cells with the cells they came from (Ungricht 2022)
   reference_methods: ["CERES"]  # reprocessed by DepMap: each paper shown as its own row, not counted as independent
 docker:                         # the image; the Dockerfile repeats these values (Docker cannot read this file)
   image: "crispr-screen-explorer"   # image name; the tag is app.version
@@ -84,7 +85,7 @@ release:                        # the public repository and the registry the ima
   repository: "https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
   registry: "ghcr.io/korkmaz-lab"   # image address: registry/docker.image, tags app.version and latest
 app:
-  version: "0.3.0"              # shown in "About"
+  version: "0.4.0"              # shown in "About"
   contact: "akaragoz25@ku.edu.tr"   # contact e-mail shown in "About"; empty: no line
   people:                       # shown in "About" and in CITATION.cff, in this order; affiliations numbered by first use
     - name: "Arda Burak Karagöz"

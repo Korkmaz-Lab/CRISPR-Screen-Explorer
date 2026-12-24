@@ -8,6 +8,9 @@
 .present <- function(x) !is.null(x) && length(x) == 1 && !is.na(x) && nzchar(trimws(as.character(x)))
 .join <- function(..., sep = ", ") { x <- c(...); x <- x[vapply(x, .present, logical(1))]; paste(x, collapse = sep) }
 
+.hit_text <- function(hit, w) fifelse(hit, w("value_yes"), w("value_no"), na = w("value_no_call"))
+.not_hit_legend <- function(pts, w) if (nrow(pts) && all(is.na(pts$hit))) w("value_no_call") else w("label_not_hit")
+
 direction_label <- function(hit, direction, wording) {
   w <- .wtext(wording)
   fifelse(!(hit %in% TRUE), "",
@@ -34,7 +37,7 @@ direction_label <- function(hit, direction, wording) {
   kinds <- intersect(.CONTROL_KIND_ORDER, unique(ctl$control_kind))
   parts <- vapply(kinds, function(k) { x <- ctl[control_kind == k]
     .fill(w(paste0("control_kind_", k)), list(n = nrow(x), example = sort(unique(x$symbol))[1])) }, "")
-  .fill(w(if (h > 0) "summary_controls_value" else "summary_controls_value_nohits"), list(parts = paste(parts, collapse = "; "), h = .big(h)))
+  .fill(w(if (h > 0) "summary_controls_value" else "summary_controls_value_nohits"), list(parts = paste(parts, collapse = "; "), h = .big(h), n = nrow(ctl)))
 }
 .id_fix_text <- function(screen, w) {
   fx <- screen$id_fixes
@@ -122,7 +125,8 @@ screen_summary <- function(screen, wording, effect_models = NULL, orcs_url = NUL
                                if (!is.null(effect_models) && !(m$depmap_model_id %in% effect_models)) paste0(" (", w("depmap_no_effect_note"), ")")),
                ambiguous = w("depmap_ambiguous"), none = w("depmap_none"), w("depmap_not_matched"))
   if (!.is_human(m)) dm <- w("depmap_not_matched_not_human")
-  hits <- if (isTRUE(m$n_hits == 0)) w("summary_hits_none")
+  hits <- if (identical(m$view_kind, "no_hit_calls")) w("summary_hits_no_calls")
+          else if (isTRUE(m$n_hits == 0)) w("summary_hits_none")
           else .fill(w("summary_hits_value"), list(n = m$n_hits, a = m$hits_depleted, b = m$hits_enriched, c = m$hits_direction_not_given))
   rows <- list(
     summary_author    = .join(m$AUTHOR),
@@ -246,7 +250,7 @@ gene_overview <- function(con, identifier_id, wording) {
   scr <- merge(rows, info, by = "screen_id", all.x = TRUE, sort = FALSE)
   scr[, direction_label := direction_label(hit, direction, wording)]
   scr[, note := fifelse(rows_disagree_hit, w("note_rows_disagree_hit"), fifelse(rows_disagree_direction %in% TRUE, w("note_rows_disagree_direction"), ""))]
-  setorderv(scr, c("hit", "screen_id"), order = c(-1L, 1L))
+  setorderv(scr, c("hit", "screen_id"), order = c(-1L, 1L), na.last = TRUE)
   list(n_of_m = nm, text = paste(c(count_text, notes), collapse = " "), count_text = count_text, notes = notes, screens = scr[], symbol = sym)
 }
 
@@ -257,7 +261,7 @@ gene_screen_table <- function(screens, wording, human = TRUE) {
                     tissue = factor(s$lineage), cell_type = txt(s$CELL_TYPE),
                     library = txt(s$LIBRARY_METHODOLOGY),
                     screen_type = txt(s$SCREEN_TYPE), phenotype = txt(s$PHENOTYPE), condition = txt(s$CONDITION_NAME),
-                    hit = fifelse(s$hit, w("value_yes"), w("value_no")), direction = s$direction_label, note = s$note)
+                    hit = .hit_text(s$hit, w), direction = s$direction_label, note = s$note)
   if (!human) out[, tissue := NULL]
   for (col in c("condition", "note")) if (!any(nzchar(out[[col]]) & !is.na(out[[col]]))) out[, (col) := NULL]
   keys <- c(screen = "col_orcs_screen_id", authors = "col_authors", cell_line = "col_cell_line", tissue = "col_tissue_depmap",
@@ -361,6 +365,7 @@ screen_browse_table <- function(s, wording, prefix = "b") {
   w <- .wtext(wording); s <- as.data.table(s)
   for (f in c("AUTHOR", "CELL_LINE", "CELL_TYPE", "LIBRARY_METHODOLOGY", "LIBRARY_TYPE", "SCREEN_TYPE", "PHENOTYPE", "CONDITION_NAME", "ORGANISM_OFFICIAL")) if (!f %in% names(s)) s[, (f) := NA_character_]
   if (!"n_hits" %in% names(s)) s[, n_hits := NA_integer_]
+  if ("view_kind" %in% names(s)) s[view_kind %in% "no_hit_calls", n_hits := NA_integer_]
   if (!"ORGANISM_ID" %in% names(s)) s[, ORGANISM_ID := NA_integer_]
   s[, species := ifelse(is.na(ORGANISM_ID), NA_character_, .species_label(ORGANISM_ID, w, ORGANISM_OFFICIAL))]
   out <- s[order(as.integer(SCREEN_ID)), .(value = paste0(prefix, SCREEN_ID), a = as.integer(SCREEN_ID), j = species, b = AUTHOR, c = CELL_LINE,
@@ -404,7 +409,7 @@ about_content <- function(wording, release, n_screens, depmap, app_params, allow
     h$p(w("about_independent")),
     h$h6(class = "fw-bold mt-3", w("about_h_data")),
     h$p(.sci(.fill(w("about_orcs"), list(release = release, n = sum(n_screens), h = .ns(n_screens, "9606"), m = .ns(n_screens, "10090"))), wording)), h$p(w("about_orcs_terms")),
-    h$p(.sci(.fill(w("about_depmap"), list(depmap = depmap)), wording)), h$p(w("about_codep")), h$p(w("about_depmap_terms")),
+    h$p(.sci(.fill(w("about_depmap"), list(depmap = depmap)), wording)), h$p(.sci(w("about_codep"), wording)), h$p(w("about_depmap_terms")),
     h$h6(class = "fw-bold mt-3", w("about_h_orcs_diff")),
     h$p(w("about_diff_intro")),
     h$ul(lapply(c("direction", "controls", "ids", "repeated", "added"), function(k)
@@ -432,7 +437,7 @@ about_people <- function(app_params, wording) {
   w <- .wtext(wording)
   aff <- unlist(app_params$affiliations)
   people <- lapply(app_params$people, function(m) htmltools::tags$li(
-    htmltools::tags$strong(m$name), " — ", m$role, htmltools::tags$sup(paste(unlist(m$affil), collapse = ","))))
+    htmltools::tags$strong(m$name, .noWS = "after"), ", ", m$role, htmltools::tags$sup(paste(unlist(m$affil), collapse = ","))))
   links <- app_params$links
   htmltools::tagList(
     htmltools::tags$h6(class = "fw-bold mt-3", w("about_people")),
@@ -451,7 +456,7 @@ about_people <- function(app_params, wording) {
   vals <- do.call(paste, c(lapply(seq_along(nm), function(k)
     paste0(nm[k], ": ", as.character(signif(p[[paste0("score_", sc$score[k])]], 4)))), sep = "<br>"))
   paste0("<b>", p$symbol, "</b> (", p$identifier_id, ")<br>", vals, "<br>", w("col_hit"), ": ",
-         fifelse(p$hit %in% TRUE, w("value_yes"), w("value_no")),
+         .hit_text(p$hit, w),
          fifelse(nzchar(p$direction_label), paste0(", ", p$direction_label), ""),
          fifelse(p$essential, paste0("<br>", w("col_common_essential")), ""))
 }
@@ -803,6 +808,7 @@ fitness_gene <- function(con, identifier_id, wording, fp, n_human = NULL) {
                                                           p = uniqueN(allp$SOURCE_ID), r = uniqueN(allp[grp == "reference", SOURCE_ID]),
                                                           min = format(fp$min_genes, big.mark = ","),
                                                           symbol = sym, k = format(nrow(pts), big.mark = ","))),
+                         if (length(fp$exclude_screens)) .fill(w("fitness_caption_left_out"), list(x = length(fp$exclude_screens))),
                          if (papers[grp == "reference", .N]) w("fitness_caption_reference"),
                          w("fitness_caption_hover")), collapse = " "))
 }
@@ -911,8 +917,9 @@ gene_list_hits <- function(screen, ids) {
 gene_list_text <- function(res, screen, wording, hidden_ids = character()) {
   w <- .wtext(wording); r <- res$rows
   h <- gene_list_hits(screen, res$ids)
-  m <- res$n_used
+  m <- res$n_used - sum(duplicated(r$identifier_id[!is.na(r$identifier_id)]))
   line <- if (!h[["found"]]) .fill(w("list_none_found"), list(m = m))
+          else if (identical(screen$meta$view_kind, "no_hit_calls")) .fill(w("list_line_no_calls"), list(f = h[["found"]], m = m))
           else if (!h[["hits"]]) .fill(w("list_line_no_hits"), list(f = h[["found"]], m = m))
           else .fill(w("list_line"), list(f = h[["found"]], m = m, h = h[["hits"]], dirs = .list_hit_dirs(screen, res$ids, w)))
   nm <- .list_name(r$input, w)

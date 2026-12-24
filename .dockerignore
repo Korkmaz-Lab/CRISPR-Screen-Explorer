@@ -20,7 +20,7 @@
 !scripts/helpers/docker_selfcheck.R
 
 # ---- the app data file (params app_data.db_file) ----
-!data/processed/orcs_2.0.18_app.sqlite
+!data/processed/orcs_2.0.19_app.sqlite
 
 # ---- last, so no line above can let them back in (Docker lets the last matching line decide) ----
 **/.DS_Store

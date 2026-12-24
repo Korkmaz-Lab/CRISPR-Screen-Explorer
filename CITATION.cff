@@ -4,13 +4,13 @@ message: "If you use CRISPR Screen Explorer, please cite it using these metadata
 title: "CRISPR Screen Explorer"
 abstract: >-
   A web tool for wet-lab scientists that shows CRISPR screen results from BioGRID ORCS as plain-language summaries,
-  searchable gene tables and plots: each screen in its own terms, with the direction of every hit and where that
-  direction comes from, and each gene across all screens of the release.
+  searchable gene tables and plots. Each screen is described in its own terms, with the direction of every hit and
+  where that direction comes from, and each gene is shown across all screens of the release.
 type: software
 license: GPL-3.0-or-later
 repository-code: "https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
-version: "0.3.0"
-date-released: "2026-12-14"
+version: "0.4.0"
+date-released: "2026-12-24"
 keywords:
   - CRISPR screens
   - BioGRID ORCS

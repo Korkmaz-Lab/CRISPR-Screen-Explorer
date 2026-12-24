@@ -1,22 +1,22 @@
 # CRISPR Screen Explorer: the app and its data file in one image.
 #
-# What is in here: the app (app/), its settings and wording (config/), CITATION.cff, the scripts the app loads, and the app data file (BioGRID ORCS 2.0.18 screens and
+# What is in here: the app (app/), its settings and wording (config/), CITATION.cff, the scripts the app loads, and the app data file (BioGRID ORCS 2.0.19 screens and
 # DepMap 26Q3). .dockerignore is a whitelist, so nothing else gets in.
 #
 # The data is built in, so the app and the data release cannot disagree and no separate download is needed.
 #
 # Run the published image:
 #   docker run --pull always --rm -p 3838:3838 ghcr.io/korkmaz-lab/crispr-screen-explorer:latest   ->  http://localhost:3838
-# Build it (needs data/processed/orcs_2.0.18_app.sqlite, which is distributed only inside the published image):
-#   docker build -t crispr-screen-explorer:0.3.0 .
-#   docker run --rm -p 3838:3838 crispr-screen-explorer:0.3.0
+# Build it (needs data/processed/orcs_2.0.19_app.sqlite, which is distributed only inside the published image):
+#   docker build -t crispr-screen-explorer:0.4.0 .
+#   docker run --rm -p 3838:3838 crispr-screen-explorer:0.4.0
 
 # The R version the app is developed and tested on.
 FROM rocker/r-ver:4.5.2
 
 LABEL org.opencontainers.image.title="CRISPR Screen Explorer" \
       org.opencontainers.image.description="BioGRID ORCS CRISPR screens with DepMap context, for wet-lab scientists (independent tool)" \
-      org.opencontainers.image.version="0.3.0" \
+      org.opencontainers.image.version="0.4.0" \
       org.opencontainers.image.licenses="GPL-3.0-or-later" \
       org.opencontainers.image.source="https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
 
@@ -50,7 +50,7 @@ WORKDIR /srv/crispr_screen_explorer
 
 # Data first, code second: the data file changes once a release, the code often. In this order a code change rebuilds
 # a small layer and does not copy the data file again.
-COPY data/processed/orcs_2.0.18_app.sqlite data/processed/
+COPY data/processed/orcs_2.0.19_app.sqlite data/processed/
 COPY config/ config/
 COPY CITATION.cff ./
 COPY scripts/ scripts/

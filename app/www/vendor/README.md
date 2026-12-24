@@ -1,4 +1,4 @@
-# app/www/vendor — third-party JavaScript shipped with the app
+# app/www/vendor: third-party JavaScript shipped with the app
 
 Used only to save plots as PDF in the browser. Downloaded on 2026-11-28 from the addresses below. Do not edit these
 files; replace them with a new download and update this table.

@@ -104,7 +104,11 @@ direction_text <- function(screen, con, wording, refs = load_references()) {
     pair <- list(`depletion column` = score_name(m$dep_col), `enrichment column` = score_name(m$enr_col), reference = vals$reference)
     .fill(w(if (is.na(ref)) "source_pair_by_name" else "source_paper_pair"), pair)
   } else if (src == "method_or_source_paper") .fill(w("source_paper"), vals)
-  else if (src == "assumed_from_score_type") .fill(w("source_assumed"), vals)
+  else if (src == "assumed_from_score_type") {
+    vals$mid <- if (signed_scale(m$signed_type, screen$genes[[paste0("score_", m$signed_col)]]) == "ratio") "1" else "0"
+    n <- regmatches(m$direction_evidence, regexec("^sign check: ([0-9]+) of ([0-9]+) ", m$direction_evidence))[[1]]
+    if (length(n) == 3) .fill(w("source_assumed_counts"), c(vals, agreed = n[2], tested = n[3])) else .fill(w("source_assumed"), vals)
+  }
   else if (cls == "unknown") w("source_not_given_unsigned")
   else if (nrow(cv)) .fill(w(if (nzchar(vals$reference)) "source_not_given_reviewed_ref" else "source_not_given_reviewed"), vals)
   else .fill(w("source_not_given_unchecked"), vals)
@@ -164,7 +168,7 @@ gene_across_screens <- function(con, gene_key) {
 }
 
 hit_n_of_m <- function(rows, checked_only = FALSE) {
-  tested <- rows[view_kind != "hits_only"]
+  tested <- rows[!view_kind %in% c("hits_only", "no_hit_calls")]
   h <- tested[hit %in% TRUE]
   d <- h$direction
   if (checked_only) d[h$direction_source == "assumed_from_score_type"] <- NA_integer_

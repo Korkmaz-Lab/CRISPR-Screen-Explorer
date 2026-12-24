@@ -1,4 +1,4 @@
-// cse_download.js — the "Download" menu above each plot (CRISPR Screen Explorer; GPL-3.0-or-later).
+// cse_download.js: the "Download" menu above each plot (CRISPR Screen Explorer; GPL-3.0-or-later).
 // PNG: plotly's own export at 2x. SVG and PDF: vector. The screen view draws dots with WebGL ("scattergl"), which
 // plotly would put into an SVG as one embedded picture, so for SVG/PDF the figure is redrawn off-screen with
 // ordinary SVG dots ("scatter") at the size shown. PDF: that SVG is turned into a PDF page by svg2pdf.js + jsPDF

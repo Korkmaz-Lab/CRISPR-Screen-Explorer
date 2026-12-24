@@ -31,5 +31,37 @@ symbol	(?i)^(LacZ|luciferase|EGFP|GFP|mCherry|RFP)(_[0-9]+)?$	reporter	reporter 
 symbol	^tetR_[0-9]+$	reporter	guides against the tetR transgene (Wu 2025): not in the genome	
 symbol	^pseudo_[0-9]+$	negative_control	"negative control genes" made from non-targeting guides (Jost 2017 methods, citing Gilbert 2014 and Horlbeck 2016 ScreenProcessing); same count as a genome-wide gene set (16,000)	Jost 2017, doi:10.1016/j.molcel.2017.09.012
 symbol	^posCtrl_RP[LS][0-9]+$	positive_control	named positive controls against ribosomal genes (Wang 2021, MusCK), listed apart from the genes' own rows; counted as controls	
+symbol	^Negctrl_[0-9]+$	negative_control	name says negative control (Chen X 2022, membrane protein library)	
+symbol	^Control\.?[0-9]+$	control_guide	name says control (Proteau 2023, Brunello kinase library; Esk 2020)	
+symbol	^TERGENIC[0-9]+$	intergenic_cutting	"INTERGENIC" cut short: 50 names, and the library has 50 guides that target intergenic regions (Dunlap 2025, Methods)	
+symbol	^IntronCtrl[A-Za-z0-9]+$	control_guide	name says control inside an intron (Zhang H 2022, Cellecta library)	
+symbol	^Non-Targeting_Control$	non_targeting	name says non-targeting (Pinci 2020, Brunello)	
+symbol	^negative_control$	negative_control	name says negative control (Chen S 2026, Ryan 2025; also Banik 2020)	
+symbol	^sum$	unnamed_row	a total row of the authors' table, not a gene (Schrempf 2022)	
+symbol	^Control_[ACGT]{20}$	control_guide	name says control, followed by the guide sequence: 997 guides (Lu J 2022, Brunello)	
+symbol	^(NO-TARGET|NonTargeti|NonTargeting_Human|NonTargetingControlGuideForHuman|Non[-_]?Target(ing)?[-_ ]?Control)$	non_targeting	name says non-targeting, without a number	
+symbol	^Scrambled?\.?$	non_targeting	scrambled guide sequence	
+symbol	(?i)^CONTROL(_h)?$	control_guide	name says control, without a number	
+symbol	^(NEG|NEG_CONTR|NegCtrl|NegCtrlIntron|neg-control|NC_control)$	negative_control	name says negative control, without a number	
+symbol	^negCtrl_(PPP1R12C|COL1A1|GT\(ROSA\)26SOR)$	negative_control	named negative controls (Wang X 2021, MusCK)	
+symbol	^(CTRL[A-J]|CTRL_WANG|CTRL_ZHANG|LIBCTRL0)$	control_guide	name says control (Lin KH 2019; Gao 2019; Condon 2021)	
+symbol	^dummyguide$	control_guide	"dummy" guide, as DummyGuide_1 in the table	
+symbol	^(ONE_INTERGENIC_SITE|INTERGENIC)$	intergenic_cutting	intergenic site, without a number	
+symbol	^(Rosa26|Control_Rosa26-intron)$	safe_harbor_cutting	Rosa26 safe-harbour site, listed without an Entrez ID	
+symbol	^(GFP_[ab]|luciferas)$	reporter	reporter gene absent from the genome	
+symbol	^puroR(_[0-9]+)?$	reporter	guides against the puromycin-resistance transgene, as tetR in the table	
+symbol	^posCtrl_RP[LS][0-9]+(A|AL|X)$	positive_control	named positive controls against ribosomal genes, missed by the number-only pattern (Wang X 2021, MusCK)	
+symbol	^PositiveControl$	positive_control	name says positive control (Adhikari 2018)	
+symbol	^NO_CURRENT(_[0-9]+)?$	non_targeting	Broad libraries: complete numbered sets that equal the 1,000 non-targeting guides: 1,000 single names (Arroyo 2016, Zhang H 2020, Avana), 250 names of four guides (Stover 2019, Vichas 2021: both papers state 1,000 non-targeting guides)	
+symbol	^INACTIVE_[0-9]T\+?_[0-9]+$	non_targeting	guides with a run of four or more T, numbered as one set of 56 beside NO_SITE 1 to 938 (Soriaga 2025, Brunello); random guides hold such a run about 50 times in 1,000. Inferred from the counts	
+symbol	^chr10(Ran|Rand|Promi|Promiscuou|Promiscuous)$	control_guide	TKO v1 control sets against random and against repeated loci of chromosome 10 (Hart 2015); some names cut short by the authors' files	
+symbol	^random$	control_guide	name says random (Tromp 2018; Michels 2020, three rows)	
+symbol	^NC$	negative_control	the only row without a gene in a focused library (Heo 2019); NC = negative control	
+symbol	^huCon$	control_guide	the only control row in a focused library (Li M 2023, whose Methods use negative control guides)	
+symbol	^Human$	negative_control	seven guides against human sequences as negative controls in a mouse library (VanDusen 2021, Results and Methods)	
+symbol	^Ovalbumin$	positive_control	seven positive-control guides against the ovalbumin transgene (Frey 2022, Results)	
+symbol	^(CNTL_BCL11A|CNTL_P|HBG_Promoter)$	positive_control	control guides against known repressors of gamma-globin, enriched as expected (Feng 2022, Results, Extended Data Fig. 1)	
+symbol	^tetR$	reporter	tetR transgene, without a number (Tromp 2018; tetR_1 and others are in the table)	
+symbol	^(none|N/A|gene_id|WT|\.)$	unnamed_row	no gene name: "none", "N/A", a column heading read as a row, unedited cells (WT, Gordon 2020), a dot	
 entrez_id	^17$	safe_harbor_cutting	AAVS1 (Entrez 17), the AAVS1 safe-harbour site: cutting control (human)	
 entrez_id	^14910$	safe_harbor_cutting	Gt(ROSA)26Sor (Entrez 14910), the Rosa26 safe-harbour site: cutting control (mouse, Liu 2020)	Liu 2020, doi:10.1038/s41422-020-0328-3

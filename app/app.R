@@ -26,7 +26,7 @@ REL <- orcs_release(CON)
 WORDING <- load_wording(P$app_data$wording)
 REFS <- load_references()
 APP_CITE <- app_citation("CITATION.cff", WORDING)
-CONV <- fread(P$app_data$sign_conventions, sep = "\t", quote = "", colClasses = "character")
+CONV <- fread(P$app_data$sign_conventions, sep = "\t", quote = "", colClasses = "character", encoding = "UTF-8")
 N_SCREENS <- dbGetQuery(CON, "SELECT COUNT(*) n FROM screens")$n
 N_BY_ORG <- local({ x <- dbGetQuery(CON, "SELECT ORGANISM_ID AS org, COUNT(*) AS n FROM screens GROUP BY 1"); setNames(x$n, x$org) })
 w <- .wtext(WORDING)
@@ -48,7 +48,7 @@ LIST_RING <- "#7b3294"
 DM_EFFECT_MODELS <- dbGetQuery(CON, "SELECT DISTINCT model_id FROM depmap_effect")$model_id
 SCREEN_SOURCES <- as.data.table(dbGetQuery(CON, "SELECT SCREEN_ID, SOURCE_ID FROM screens"))
 BROWSE_SCREENS <- as.data.table(dbGetQuery(CON, paste("SELECT SCREEN_ID, AUTHOR, CELL_LINE, CELL_TYPE, LIBRARY_METHODOLOGY, LIBRARY_TYPE,",
-                                                      "SCREEN_TYPE, PHENOTYPE, CONDITION_NAME, n_hits, ORGANISM_ID, ORGANISM_OFFICIAL FROM screens")))
+                                                      "SCREEN_TYPE, PHENOTYPE, CONDITION_NAME, n_hits, view_kind, ORGANISM_ID, ORGANISM_OFFICIAL FROM screens")))
 EXAMPLE_GENE_SYMBOL <- vapply(CFG$example_genes, function(id) dbGetQuery(CON,
   "SELECT symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?", params = list(id))$symbol[1], "")
 ESS_IDS <- common_essential_ids(CON)
@@ -273,7 +273,7 @@ PICK_COLOUR <- "#1b7f6b"
 
 rank_plotly <- function(r, wording, screen_title = NULL) {
   w <- .wtext(wording); pts <- r$points
-  legend <- c(depleted = w("label_depleted"), enriched = w("label_enriched"), not_given = w("label_not_given"), not_hit = w("label_not_hit"), essential = w("col_common_essential"))
+  legend <- c(depleted = w("label_depleted"), enriched = w("label_enriched"), not_given = w("label_not_given"), not_hit = .not_hit_legend(pts, w), essential = w("col_common_essential"))
   fig <- plot_ly(source = "rank")
   for (g in c("not_hit", "essential", "not_given", "enriched", "depleted")) {
     d <- pts[group == g]; if (!nrow(d)) next
@@ -328,7 +328,7 @@ rank_plotly <- function(r, wording, screen_title = NULL) {
 
 volcano_plotly <- function(v, wording, screen_title = NULL) {
   w <- .wtext(wording); pts <- v$points
-  legend <- c(depleted = w("label_depleted"), enriched = w("label_enriched"), not_given = w("label_not_given"), not_hit = w("label_not_hit"), essential = w("col_common_essential"))
+  legend <- c(depleted = w("label_depleted"), enriched = w("label_enriched"), not_given = w("label_not_given"), not_hit = .not_hit_legend(pts, w), essential = w("col_common_essential"))
   fig <- plot_ly(source = "volcano")
   for (g in c("not_hit", "essential", "not_given", "enriched", "depleted")) {
     d <- pts[group == g]; if (!nrow(d)) next
@@ -982,7 +982,7 @@ cse_server <- function(cfg) function(input, output, session) {
       setnames(g, "common_essential", w("col_common_essential"))
     }
     if (any(g$n_rows_gene > 1)) setnames(g, "n_rows_gene", w("col_rows")) else g[, n_rows_gene := NULL]
-    g[, row_in_screen := NULL][, hit := fifelse(hit, w("value_yes"), w("value_no"))]
+    g[, row_in_screen := NULL][, hit := .hit_text(hit, w)]
     g[, rows_disagree_hit := fifelse(rows_disagree_hit, w("note_rows_disagree_hit"), "")]
     setnames(g, c("symbol", "identifier_id", "hit", "direction_label", "rows_disagree_hit"), vapply(c("col_gene", "col_entrez", "col_hit", "col_direction", "col_note"), w, ""))
     if (!any(current_screen()$genes$rows_disagree_hit %in% TRUE)) g[, (w("col_note")) := NULL]
@@ -1071,12 +1071,12 @@ cse_server <- function(cfg) function(input, output, session) {
     sc <- current_screen()$scores[order(score)]; nms <- .score_names(sc)
     lapply(seq_len(nrow(h)), function(i) {
       grp <- if (!isTRUE(h$hit[i])) "not_hit" else if (h$direction[i] %in% -1L) "depleted" else if (h$direction[i] %in% 1L) "enriched" else "not_given"
-      val <- if (isTRUE(h$hit[i])) paste0(w("value_yes"), ", ", direction_label(TRUE, h$direction[i], WORDING)) else w("value_no")
+      val <- if (isTRUE(h$hit[i])) paste0(w("value_yes"), ", ", direction_label(TRUE, h$direction[i], WORDING)) else .hit_text(h$hit[i], w)
       col <- if (grp == "not_hit") "#6c757d" else PLOT_COLOURS[[grp]]
       div(class = "cse-chips",
         span(class = "cse-chip", style = paste0("border-color: ", col, "; color: ", col, "; font-weight: 600;"), .fill(w("gene_here_hit"), list(value = val))),
         lapply(seq_along(nms), function(j) { col_j <- paste0("score_", sc$score[j]); v <- h[[col_j]][i]
-          txt <- if (is.na(v)) "\u2013"
+          txt <- if (is.na(v)) w("depmap_prob_missing")
                  else if (sc$score_type[j] %in% RANK_POSITION_TYPES)
                    rank_position_text(v, current_screen()$genes[[col_j]], identical(current_screen()$meta$view_kind, "hits_only"))
                  else format(v, digits = 4, drop0trailing = TRUE)

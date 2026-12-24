@@ -4,7 +4,8 @@ suppressPackageStartupMessages(library(data.table))
 SIGNED_SCORE_TYPES <- c("Log2FC", "Log2", "Z-score", "Beta Score", "CRISPR Score (CS)", "CERES score", "CGI",
                         "Rho (Log2e Treated vs. Untreated)", "T-score", "FS (Fitness Score)", "ZLFC",
                         "Gamma (normalized log2e/t)", "Delta", "Differential score",
-                        "NES (Normalized enrichment score)", "Nscore", "mean fold change", "CasTLE Effect")
+                        "NES (Normalized enrichment score)", "Nscore", "mean fold change", "CasTLE Effect",
+                        "quantitative genetic interaction (qGI)", "CRANKS score", "Gene Score", "Z-score ratio", "StoufferZ")
 RATIO_SCORE_TYPES <- c("mean fold change")
 signed_scale <- function(type, values) {
   v <- values[!is.na(values)]
@@ -96,7 +97,8 @@ hit_direction <- function(genes, one) {
 }
 
 VIEW_KIND <- c("Score Significance" = "score_threshold", "Column Significance" = "hit_column",
-               "All Significant" = "hits_only")
+               "All Significant" = "hits_only",
+               "No Significance Determined" = "no_hit_calls")
 
 screen_extras <- function(genes, one, agree_share, control = rep(FALSE, nrow(genes))) {
   dup <- genes[, .(n = .N, conflict = any(hit %in% TRUE) & any(hit %in% FALSE)), by = identifier_id][n > 1]
