@@ -48,6 +48,7 @@ scripts/phase1_intake/*
 !config/direction_references.tsv
 !config/gene_id_fixes.tsv
 !config/params.yaml
+!config/setup_groups.tsv
 !config/sign_conventions.tsv
 !config/wording.tsv
 !scripts/helpers/docker_selfcheck.R

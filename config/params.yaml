@@ -54,6 +54,7 @@ app_data:
   sign_conventions: config/sign_conventions.tsv   # score type and method -> which sign means depleted or enriched
   direction_references: config/direction_references.tsv   # the papers the app cites for a score's direction
   wording: config/wording.tsv                 # all text the app shows
+  setup_groups: config/setup_groups.tsv       # groups of experimental setups on the gene page
   design_agree_share: 0.9       # a screen's own signed score "agrees" with its design if at least this share of hits has the expected sign
   control_patterns: config/control_patterns.tsv   # names and Entrez IDs of control guides listed as genes
   gene_id_fixes: config/gene_id_fixes.tsv   # ORCS rows filed under an Entrez record that is not the gene
@@ -85,7 +86,7 @@ release:                        # the public repository and the registry the ima
   repository: "https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
   registry: "ghcr.io/korkmaz-lab"   # image address: registry/docker.image, tags app.version and latest
 app:
-  version: "0.4.0"              # shown in "About"
+  version: "0.5.0"              # shown in "About"
   contact: "akaragoz25@ku.edu.tr"   # contact e-mail shown in "About"; empty: no line
   people:                       # shown in "About" and in CITATION.cff, in this order; affiliations numbered by first use
     - name: "Arda Burak Karagöz"

@@ -29,11 +29,13 @@ Open http://localhost:3838 in a web browser. Stop the application with Ctrl-C.
 ## Features
 
 - **Gene view.** For a given gene: the number of screens in which it is a hit and in which direction (depleted,
-  enriched, or not given), and the papers these screens come from. A table of every ORCS screen that lists the gene,
-  with cell line, tissue, condition and hit call, which can be filtered and downloaded as CSV or Excel; a row opens
-  the screen. For *Homo sapiens*: the gene's fitness effect across knockout fitness screens, its DepMap effect across
-  cell lines, and the genes with the most similar and most opposite DepMap effect profile (Pearson correlation across
-  all 1,361 DepMap cell lines).
+  enriched, or not given), and the papers these screens come from. The hits are also split by experimental setup:
+  growth, growth of mutated cells, drug or chemical, infection or toxin, cell co-culture, reporter, and other. These
+  seven groups are made for this application from the setup and condition that ORCS gives each screen
+  (`config/setup_groups.tsv`). A table of every ORCS screen that lists the gene, with cell line, tissue, setup,
+  condition and hit call, can be filtered and downloaded as CSV or Excel; a row opens the screen. For *Homo sapiens*:
+  the gene's fitness effect across knockout fitness screens, its DepMap effect across cell lines, and the genes with
+  the most similar and most opposite DepMap effect profile (Pearson correlation across all 1,361 DepMap cell lines).
 - **Screen view.** For each screen: cell line, library, screen design, condition, analysis method, hit criteria, and
   the number of depleted and enriched hits. The meaning of "depleted" and "enriched" is stated for each screen, with
   its source: the screen design, the published definition of the scoring method, agreement with other ORCS screens

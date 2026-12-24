@@ -1,0 +1,18 @@
+field	match	pattern	group	priority
+EXPERIMENTAL_SETUP	exact	In Vitro Proliferation	growth	7
+EXPERIMENTAL_SETUP	exact	In Vivo Proliferation	growth	7
+EXPERIMENTAL_SETUP	exact	Genetic Mutation	mutated	6
+CONDITION_NAME	starts	Mutation:	mutated	6
+EXPERIMENTAL_SETUP	exact	Chemical Exposure	drug	1
+EXPERIMENTAL_SETUP	exact	Protein Ligand/Chemical Co-Exposure	drug	1
+EXPERIMENTAL_SETUP	exact	Virus Exposure	infection	2
+EXPERIMENTAL_SETUP	exact	Bacteria Exposure	infection	2
+EXPERIMENTAL_SETUP	exact	Fungal Exposure	infection	2
+EXPERIMENTAL_SETUP	exact	Toxin Exposure	infection	2
+EXPERIMENTAL_SETUP	exact	Cell Co-Culture	coculture	3
+EXPERIMENTAL_SETUP	exact	Reporter-Based Selection	reporter	4
+EXPERIMENTAL_SETUP	exact	Protein Ligand Exposure	other	5
+EXPERIMENTAL_SETUP	exact	Stress Condition	other	5
+EXPERIMENTAL_SETUP	exact	Cell Separation Condition	other	5
+EXPERIMENTAL_SETUP	exact	Cell State Regulation Condition	other	5
+EXPERIMENTAL_SETUP	exact	Cell Survival	other	5

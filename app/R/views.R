@@ -220,7 +220,7 @@ gene_in_screen <- function(screen, identifier_id) {
   screen$genes[keep]
 }
 
-gene_overview <- function(con, identifier_id, wording) {
+gene_overview <- function(con, identifier_id, wording, setup_groups = load_setup_groups()) {
   w <- .wtext(wording)
   gi <- dbGetQuery(con, "SELECT gene_key, symbol FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?",
                    params = list(as.character(identifier_id)))
@@ -250,8 +250,10 @@ gene_overview <- function(con, identifier_id, wording) {
   scr <- merge(rows, info, by = "screen_id", all.x = TRUE, sort = FALSE)
   scr[, direction_label := direction_label(hit, direction, wording)]
   scr[, note := fifelse(rows_disagree_hit, w("note_rows_disagree_hit"), fifelse(rows_disagree_direction %in% TRUE, w("note_rows_disagree_direction"), ""))]
+  scr[, setup_group := factor(setup_group(EXPERIMENTAL_SETUP, CONDITION_NAME, setup_groups), unique(setup_groups$group))]
+  by_setup <- hits_by_setup(scr, setup_groups)
   setorderv(scr, c("hit", "screen_id"), order = c(-1L, 1L), na.last = TRUE)
-  list(n_of_m = nm, text = paste(c(count_text, notes), collapse = " "), count_text = count_text, notes = notes, screens = scr[], symbol = sym)
+  list(n_of_m = nm, by_setup = by_setup, text = paste(c(count_text, notes), collapse = " "), count_text = count_text, notes = notes, screens = scr[], symbol = sym)
 }
 
 gene_screen_table <- function(screens, wording, human = TRUE) {
@@ -260,27 +262,47 @@ gene_screen_table <- function(screens, wording, human = TRUE) {
   out <- data.table(screen = s$screen_id, authors = txt(s$AUTHOR), cell_line = txt(s$CELL_LINE),
                     tissue = factor(s$lineage), cell_type = txt(s$CELL_TYPE),
                     library = txt(s$LIBRARY_METHODOLOGY),
-                    screen_type = txt(s$SCREEN_TYPE), phenotype = txt(s$PHENOTYPE), condition = txt(s$CONDITION_NAME),
+                    screen_type = txt(s$SCREEN_TYPE), phenotype = txt(s$PHENOTYPE),
+                    setup_group = droplevels(factor(s$setup_group, levels(s$setup_group), vapply(paste0("setup_group_", levels(s$setup_group)), w, ""))),
+                    setup = txt(s$EXPERIMENTAL_SETUP), condition = txt(s$CONDITION_NAME),
                     hit = .hit_text(s$hit, w), direction = s$direction_label, note = s$note)
   if (!human) out[, tissue := NULL]
   for (col in c("condition", "note")) if (!any(nzchar(out[[col]]) & !is.na(out[[col]]))) out[, (col) := NULL]
   keys <- c(screen = "col_orcs_screen_id", authors = "col_authors", cell_line = "col_cell_line", tissue = "col_tissue_depmap",
             cell_type = "col_cell_type_orcs", library = "col_library", screen_type = "col_screen_type", phenotype = "col_phenotype",
-            condition = "col_condition", hit = "col_hit", direction = "col_direction", note = "col_note")
+            setup_group = "col_setup_group", setup = "col_setup_orcs", condition = "col_condition", hit = "col_hit", direction = "col_direction", note = "col_note")
   setnames(out, names(out), vapply(keys[names(out)], w, ""))[]
 }
 
+.pct_text <- function(n, m) { x <- if (m > 0) 100 * n / m else 0; if (x > 0 && x < 1) "<1" else as.character(round(x)) }
 gene_summary <- function(con, gene, n_of_m, wording, essentials = character(), human = TRUE) {
   w <- .wtext(wording); nm <- n_of_m
   parts <- data.table(group = c("depleted", "enriched", "not_given"), n = c(nm$depleted, nm$enriched, nm$not_given))
   parts[, label := vapply(paste0("label_", group), w, "", USE.NAMES = FALSE)]
-  x <- if (nm$M > 0) 100 * nm$N / nm$M else 0
-  line <- .fill(w("gene_hits_line"), list(N = nm$N, M = nm$M, pct = if (x > 0 && x < 1) "<1" else as.character(round(x))))
+  line <- .fill(w("gene_hits_line"), list(N = nm$N, M = nm$M, pct = .pct_text(nm$N, nm$M)))
   facts <- character()
   if (human) { p <- depmap_gene_effects(con, gene)
     if (nrow(p)) facts <- c(facts, w(if (as.character(gene) %in% essentials) "gene_fact_ce_yes" else "gene_fact_ce_no"),
                             .fill(w("gene_fact_depmap_median"), list(median = .num(signif(stats::median(p$effect), 3)), n = nrow(p)))) }
   list(parts = parts[], N = nm$N, M = nm$M, line = line, facts = facts)
+}
+
+setup_rows <- function(by_setup, wording) {
+  w <- .wtext(wording); x <- copy(as.data.table(by_setup))
+  if (!sum(x$N)) return(x[0])
+  x[, label := vapply(paste0("setup_group_", group), w, "", USE.NAMES = FALSE)]
+  x[, line := mapply(function(n, m) if (m == 0) w("setup_not_tested") else .fill(w("setup_hits_line"), list(N = n, M = m, pct = .pct_text(n, m))), N, M)]
+  x[, title := mapply(function(g, n, m, a, b, c) .fill(w("setup_row_title"), list(group = g, N = n, M = m, a = a, b = b, c = c)), label, N, M, depleted, enriched, not_given)]
+  share <- function(n) fifelse(x$M > 0, n / pmax(x$M, 1), 0)
+  top <- max(share(x$depleted), share(x$enriched))
+  x[, `:=`(bar_depleted = if (top > 0) share(depleted) / top else 0, bar_enriched = if (top > 0) share(enriched) / top else 0)][]
+}
+setup_note <- function(setup_groups, wording) {
+  w <- .wtext(wording)
+  one <- function(field, pattern) if (field == "CONDITION_NAME") .fill(w("setup_note_condition"), list(pattern = pattern)) else pattern
+  g <- setup_groups[, .(setups = paste(mapply(one, field, pattern), collapse = ", ")), by = group]
+  g[, label := vapply(paste0("setup_group_", group), w, "", USE.NAMES = FALSE)]
+  list(text = w("setup_note"), mutated = .fill(w("setup_note_mutated"), list(group = w("setup_group_mutated"))), groups = g[])
 }
 
 codep_view <- function(con, gene, wording, depmap) {

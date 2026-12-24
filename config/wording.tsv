@@ -407,3 +407,20 @@ source_not_given_reviewed_ref	not_given, signed score, reviewed	Direction not gi
 download_gene_details	plot Download menu, tick box	Add {symbol}’s details
 download_view_shown	plot Download menu, while zoomed	As shown (zoomed view)
 download_view_full	plot Download menu, while zoomed	Full plot
+setup_group_growth	gene page, setup group	Growth
+setup_group_mutated	gene page, setup group	Growth, mutated cells
+setup_group_drug	gene page, setup group	Drug or chemical
+setup_group_infection	gene page, setup group	Infection or toxin
+setup_group_coculture	gene page, setup group	Cell co-culture
+setup_group_reporter	gene page, setup group	Reporter
+setup_group_other	gene page, setup group	Other
+setup_hits_line	gene page, hits per setup group	{N} of {M} ({pct}%)
+setup_not_tested	gene page, setup group without a tested screen	not tested
+setup_rows_label	gene page, hits per setup group (screen readers)	Hits by experimental setup
+setup_row_title	gene page, hits per setup group (tooltip, screen readers)	{group}: hit in {N} of {M} {M|screen|screens}; depleted {a}, enriched {b}, direction not given {c}
+setup_note	gene page, info button	The rows by experimental setup are groups made for this app from the setup and condition that ORCS gives each screen. Bars to the left are depleted hits, bars to the right enriched hits; an orange square marks hits without a direction. The length of a bar is the share of the group’s tested screens, so a group with few screens can have a long bar. A screen with two setups is counted once, in the first group that fits: drug, infection, co-culture, reporter, other, mutated cells, growth.
+setup_note_mutated	gene page, info button	In many screens of the group “{group}”, a hit is a difference from the same cells without the mutation.
+setup_note_condition	gene page, info button, list of setups	growth with a condition that starts with “{pattern}”
+col_setup_group	table column, gene page	Setup group
+col_setup_orcs	table column, gene page	Setup (ORCS)
+gene_screens_source_setup	gene page, under the screens table	Setup (ORCS) is the experimental setup as ORCS gives it; Setup group puts these setups into seven groups made for this app.

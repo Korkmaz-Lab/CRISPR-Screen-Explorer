@@ -24,6 +24,7 @@ options(shiny.maxRequestSize = CFG$max_mb * 1024^2)
 CON <- orcs_open(P$app_data$db_file)
 REL <- orcs_release(CON)
 WORDING <- load_wording(P$app_data$wording)
+SETUP_GROUPS <- load_setup_groups(P$app_data$setup_groups)
 REFS <- load_references()
 APP_CITE <- app_citation("CITATION.cff", WORDING)
 CONV <- fread(P$app_data$sign_conventions, sep = "\t", quote = "", colClasses = "character", encoding = "UTF-8")
@@ -67,6 +68,22 @@ html { font-size: 70%; }
 .cse-gene-symbol { font-size: 1.7rem; font-weight: 600; }
 .cse-gene-sub { font-size: 1rem; font-weight: 400; color: #6c757d; }
 .cse-donut-row { display: flex; align-items: center; gap: 1.5rem; margin: 1rem 0 0.75rem; }
+.cse-gene-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; margin-bottom: 0.75rem; }
+.cse-gene-sum > .cse-donut-row { flex: 1 1 470px; min-width: 0; }
+.cse-setup { flex: 1 1 440px; min-width: 0; max-width: 560px; font-size: 0.92rem; line-height: 1.2; }
+.cse-setup-row { display: grid; grid-template-columns: 9.6rem 9.4rem minmax(0, 1fr) 2.8rem; column-gap: 0.6rem; align-items: center; min-height: 17px; }
+.cse-setup-none { color: #6c757d; }
+.cse-setup-bars { display: grid; grid-template-columns: 1fr 1fr; }
+.cse-setup-bars > span { display: flex; align-items: center; gap: 4px; height: 17px; min-width: 0; }
+.cse-setup-bars > span:first-child { justify-content: flex-end; border-right: 1px solid #212529; }
+.cse-setup-bars i { flex: none; height: 11px; }
+.cse-setup-ng i { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.3rem; }
+@media (max-width: 767.98px) {
+  .cse-gene-sum > .cse-donut-row, .cse-setup { flex-basis: 100%; }
+  .cse-setup-row { grid-template-columns: minmax(0, 1fr) 6rem 2.8rem; grid-template-areas: 'name line line' 'bars bars ng'; row-gap: 1px; margin-bottom: 0.45rem; }
+  .cse-setup-line { text-align: right; }
+  .cse-setup-name { grid-area: name; } .cse-setup-line { grid-area: line; } .cse-setup-bars { grid-area: bars; } .cse-setup-ng { grid-area: ng; }
+}
 .cse-hitline { font-size: 1.2rem; margin-bottom: 0.6rem; }
 .cse-info { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid #adb5bd; background: #fff; color: #495057;
   font-size: 0.9rem; font-style: italic; font-weight: 600; line-height: 1; margin-left: 0.5rem; padding: 0; vertical-align: 0.15rem; }
@@ -692,7 +709,7 @@ cse_server <- function(cfg) function(input, output, session) {
             p(class = "small text-muted mt-2", d$caption))
   })
   output$depmap_plot <- renderPlotly({ d <- depmap_data(); req(d$available); depmap_plotly(d, WORDING, screen_title = screen_title_now()) })
-  gene_info_view <- reactive({ g <- current_gene(); req(g); gene_overview(CON, g, WORDING) })
+  gene_info_view <- reactive({ g <- current_gene(); req(g); gene_overview(CON, g, WORDING, SETUP_GROUPS) })
   fitness_data <- reactive({ g <- current_gene(); req(g); fitness_gene(CON, g, WORDING, P$fitness, n_human = N_BY_ORG[["9606"]]) })
   output$fitness_ui <- renderUI({
     f <- fitness_data()
@@ -793,7 +810,7 @@ cse_server <- function(cfg) function(input, output, session) {
   gene_screens_block <- function(human) tagList(
     div(class = "d-flex justify-content-end mb-1", gene_screens_download_menu()),
     div(class = "cse-scroll-box", DTOutput("gene_page_screens")),
-    p(class = "small text-muted mt-2", if (human) paste(w("gene_screens_source_depmap"), w("gene_screens_source_orcs")) else w("gene_screens_source_orcs")))
+    p(class = "small text-muted mt-2", if (human) paste(w("gene_screens_source_depmap"), w("gene_screens_source_orcs"), w("gene_screens_source_setup")) else paste(w("gene_screens_source_orcs"), w("gene_screens_source_setup"))))
   kind_label <- function(kind) span(class = paste0("cse-kind cse-kind-", kind), w(paste0("kind_", kind)))
   donut_svg <- function(s, size = 88) {
     pt <- s$parts; key <- paste(paste0(pt$label, " ", format(pt$n, big.mark = ",", trim = TRUE)), collapse = ", ")
@@ -808,16 +825,29 @@ cse_server <- function(cfg) function(input, output, session) {
     s <- gene_summary(CON, gid, gi$n_of_m, WORDING, essentials = ESS_IDS, human = human); pt <- s$parts
     svg <- donut_svg(s)
     notes <- c(gi$notes, if (!human) w("not_human_note"))
-    info <- if (length(notes)) popover(tags$button(id = "gene_notes_info", type = "button", class = "cse-info", `aria-label` = w("gene_notes_label"),
+    rows <- setup_rows(gi$by_setup, WORDING)
+    info <- if (length(notes) || nrow(rows)) popover(tags$button(id = "gene_notes_info", type = "button", class = "cse-info", `aria-label` = w("gene_notes_label"),
                                                    title = w("gene_notes_label"), "i"),
-                                       lapply(notes, function(x) p(class = "mb-2", .sci(x, WORDING))), placement = "right",
+                                       lapply(notes, function(x) p(class = "mb-2", .sci(x, WORDING))), if (nrow(rows)) setup_note_ui(), placement = "right",
                                        options = list(customClass = "cse-pop-wide"))
-    div(class = "cse-donut-row", HTML(svg),
+    div(class = "cse-gene-sum", div(class = "cse-donut-row", HTML(svg),
       div(div(class = "cse-hitline", s$line, info),
           div(class = "cse-sumkey", `aria-hidden` = "true", lapply(seq_len(nrow(pt)), function(i)
             span(tags$i(style = paste0("background: ", PLOT_COLOURS[[pt$group[i]]], ";")), pt$label[i], " ", strong(format(pt$n[i], big.mark = ","))))),
-          if (length(s$facts) || human) div(class = "cse-chips", lapply(s$facts, function(f) span(class = "cse-chip", f)), if (human) codep_chip(gid))))
+          if (length(s$facts) || human) div(class = "cse-chips", lapply(s$facts, function(f) span(class = "cse-chip", f)), if (human) codep_chip(gid)))),
+      if (nrow(rows)) setup_rows_ui(rows))
   }
+  setup_rows_ui <- function(rows) {
+    num <- function(n) if (n > 0) format(n, big.mark = ",")
+    bar <- function(x, group) if (x > 0) tags$i(style = sprintf("width: max(2px, calc((100%% - 3.2rem) * %.4f)); background: %s;", x, PLOT_COLOURS[[group]]))
+    div(class = "cse-setup", role = "list", `aria-label` = w("setup_rows_label"), lapply(seq_len(nrow(rows)), function(i) { r <- rows[i]
+      div(class = paste0("cse-setup-row", if (r$N == 0) " cse-setup-none"), role = "listitem", title = r$title, `aria-label` = r$title,
+        span(class = "cse-setup-name", r$label), span(class = "cse-setup-line", r$line),
+        span(class = "cse-setup-bars", `aria-hidden` = "true", span(num(r$depleted), bar(r$bar_depleted, "depleted")), span(bar(r$bar_enriched, "enriched"), num(r$enriched))),
+        span(class = "cse-setup-ng", `aria-hidden` = "true", if (r$not_given > 0) tagList(tags$i(style = paste0("background: ", PLOT_COLOURS[["not_given"]], ";")), num(r$not_given)))) }))
+  }
+  setup_note_ui <- function() { n <- setup_note(SETUP_GROUPS, WORDING)
+    tagList(p(class = "mb-1", n$text), tags$ul(class = "small mb-2 ps-3", lapply(seq_len(nrow(n$groups)), function(i) tags$li(strong(paste0(n$groups$label[i], ":")), n$groups$setups[i]))), p(class = "mb-0", n$mutated)) }
   codep_chip <- function(gid) {
     v <- codep_view(CON, gid, WORDING, depmap = cfg$depmap); if (!v$available) return(NULL)
     side_list <- function(x, head) div(

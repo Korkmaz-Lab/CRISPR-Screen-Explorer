@@ -182,6 +182,26 @@ hit_n_of_m <- function(rows, checked_only = FALSE) {
        top_paper_tied = nrow(per_paper) > 1 && per_paper$N[1] == per_paper$N[2])
 }
 
+load_setup_groups <- function(path = "config/setup_groups.tsv") {
+  fread(path, sep = "\t", quote = "", colClasses = list(character = c("field", "match", "pattern", "group"), integer = "priority"), encoding = "UTF-8")
+}
+.split_setups <- function(setup) lapply(strsplit(fifelse(is.na(setup), "", setup), "|", fixed = TRUE), trimws)
+setup_parts <- function(setup) { x <- unique(unlist(.split_setups(setup))); sort(x[nzchar(x)]) }
+setup_group <- function(setup, condition, groups) {
+  exact <- groups[groups$field == "EXPERIMENTAL_SETUP"]
+  other <- groups$priority[groups$group == "other"][1]
+  u <- unique(setup)
+  best <- vapply(.split_setups(u), function(p) { r <- exact$priority[match(p, exact$pattern)]; as.integer(min(c(fifelse(is.na(r), other, r), if (!length(p)) other))) }, 0L)
+  rank <- best[match(setup, u)]
+  starts <- groups[groups$field == "CONDITION_NAME"]
+  for (i in seq_len(nrow(starts))) rank <- fifelse(startsWith(fifelse(is.na(condition), "", condition), starts$pattern[i]), pmin(rank, starts$priority[i]), rank)
+  groups$group[match(rank, groups$priority)]
+}
+hits_by_setup <- function(rows, groups) {
+  g <- setup_group(rows$EXPERIMENTAL_SETUP, rows$CONDITION_NAME, groups)
+  rbindlist(lapply(unique(groups$group), function(k) c(list(group = k), hit_n_of_m(rows[g == k])[c("M", "N", "depleted", "enriched", "not_given")])))
+}
+
 FIND_SCREEN_COLS <- c("SCREEN_ID", "AUTHOR", "SOURCE_ID", "SCREEN_NAME", "CELL_LINE", "CONDITION_NAME",
                       "LIBRARY_METHODOLOGY", "PHENOTYPE", "NUMBER_OF_HITS")
 find_screens <- function(con, text) {

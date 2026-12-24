@@ -9,7 +9,7 @@ abstract: >-
 type: software
 license: GPL-3.0-or-later
 repository-code: "https://github.com/Korkmaz-Lab/CRISPR-Screen-Explorer"
-version: "0.4.0"
+version: "0.5.0"
 date-released: "2026-12-24"
 keywords:
   - CRISPR screens
