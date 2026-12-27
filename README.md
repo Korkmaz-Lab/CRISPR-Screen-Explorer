@@ -74,7 +74,7 @@ DepMap.
 - DepMap Public 26Q3 (CC BY 4.0): "DepMap, Broad (2026). DepMap Public 26Q3. Dataset. depmap.org".
 
 There is no paper yet. To cite CRISPR Screen Explorer, use [`CITATION.cff`](CITATION.cff) ("Cite this repository" on GitHub) or
-the Zenodo record of version 0.5.1, [doi:10.5281/zenodo.25688222](https://doi.org/10.5281/zenodo.25688222). The application's
+its Zenodo record, [doi:10.5281/zenodo.25688221](https://doi.org/10.5281/zenodo.25688221). The application's
 Citation window lists all sources and the R packages used.
 
 ## Licence

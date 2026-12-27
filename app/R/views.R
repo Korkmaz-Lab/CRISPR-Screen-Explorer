@@ -1,8 +1,11 @@
 # app/R/views.R: part of CRISPR Screen Explorer (GPL-3.0-or-later; see LICENSE and README.md).
-.wtext <- function(wording) function(k) {
-  r <- wording[wording$key == k, text]
-  if (length(r) != 1) stop("wording row not found: ", k)
-  r
+.wtext <- function(wording) {
+  keys <- wording$key; texts <- wording$text
+  function(k) {
+    r <- texts[which(keys == k)]
+    if (length(r) != 1) stop("wording row not found: ", k)
+    r
+  }
 }
 
 .present <- function(x) !is.null(x) && length(x) == 1 && !is.na(x) && nzchar(trimws(as.character(x)))
@@ -797,15 +800,15 @@ depmap_plot_data <- function(con, gene, screen, wording, essentials = character(
 
 fitness_gene <- function(con, identifier_id, wording, fp, n_human = NULL) {
   w <- .wtext(wording); id <- as.character(identifier_id)
-  rows <- as.data.table(dbGetQuery(con, "SELECT f.screen_id, f.pct, fs.source_id AS SOURCE_ID, fs.grp, s.AUTHOR, s.CELL_LINE
-    FROM fitness_pct f JOIN fitness_screens fs ON fs.screen_id = f.screen_id JOIN screens s ON s.SCREEN_ID = f.screen_id
-    WHERE f.identifier_id = ? ORDER BY f.screen_id", params = list(id)))
+  scr <- as.data.table(dbGetQuery(con, "SELECT SCREEN_ID AS screen_id, AUTHOR, CELL_LINE FROM screens"))
+  fs <- scr[as.data.table(dbGetQuery(con, "SELECT screen_id, source_id AS SOURCE_ID, grp FROM fitness_screens")), on = "screen_id", nomatch = NULL]
+  rows <- as.data.table(dbGetQuery(con, "SELECT screen_id, pct FROM fitness_pct WHERE identifier_id = ? ORDER BY screen_id", params = list(id)))
+  rows <- fs[rows, on = "screen_id", nomatch = NULL][, .(screen_id, pct, SOURCE_ID, grp, AUTHOR, CELL_LINE)]
   if (!nrow(rows)) {
     org <- dbGetQuery(con, "SELECT organism_id FROM gene_info WHERE identifier_type = 'ENTREZ_GENE' AND identifier_id = ?", params = list(id))$organism_id
     return(list(available = FALSE, text = w(if (length(org) && !identical(as.integer(org[1]), 9606L)) "fitness_not_human" else "fitness_not_available")))
   }
-  allp <- as.data.table(dbGetQuery(con, "SELECT fs.source_id AS SOURCE_ID, fs.grp, MIN(s.AUTHOR) AS AUTHOR, COUNT(*) AS n_all
-    FROM fitness_screens fs JOIN screens s ON s.SCREEN_ID = fs.screen_id GROUP BY fs.source_id, fs.grp"))
+  allp <- fs[, .(AUTHOR = sort(AUTHOR, method = "radix")[1], n_all = .N), keyby = .(SOURCE_ID, grp)]
   pctf <- function(x) .fill(w("fitness_pct_format"), list(x = formatC(100 * x, format = "f", digits = 1)))
   rows[, pct := pct / 10000]
   papers <- rows[, .(n_screens = .N, median_pct = stats::median(pct)), by = .(SOURCE_ID, grp)]

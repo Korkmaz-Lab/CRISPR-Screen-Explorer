@@ -153,10 +153,10 @@ gene_id_fixes <- function(con, identifier_id) {
 gene_across_screens <- function(con, gene_key) {
   type <- dbGetQuery(con, "SELECT identifier_type FROM gene_info WHERE gene_key = ?", params = list(gene_key))$identifier_type
   if (length(type) != 1 || type != "ENTREZ_GENE") stop("gene_key ", gene_key, " is not an Entrez gene")
-  r <- as.data.table(dbGetQuery(con, paste(
-    "SELECT g.screen_id, g.hit, g.direction, s.direction_source, s.view_kind, s.SOURCE_ID,",
-    paste0("s.", SCREEN_FILTER_COLS, collapse = ", "),
-    "FROM genes g JOIN screens s ON s.SCREEN_ID = g.screen_id WHERE g.gene_key = ?"), params = list(gene_key)))
+  g <- as.data.table(dbGetQuery(con, "SELECT screen_id, hit, direction FROM genes WHERE gene_key = ?", params = list(gene_key)))
+  s <- as.data.table(dbGetQuery(con, paste("SELECT SCREEN_ID AS screen_id, direction_source, view_kind, SOURCE_ID,",
+                                           paste(SCREEN_FILTER_COLS, collapse = ", "), "FROM screens")))
+  r <- s[g, on = "screen_id", nomatch = NULL]
   r[, hit := as.logical(hit)]
   out <- r[, {
     d <- unique(direction[hit %in% TRUE & !is.na(direction)])
