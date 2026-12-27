@@ -3,6 +3,8 @@
   CRISPR Screen Explorer
 </h1>
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25688221.svg)](https://doi.org/10.5281/zenodo.25688221)
+
 CRISPR Screen Explorer is a web application for looking up genes across published CRISPR screens. It contains the **2,325**
 *Homo sapiens* and **240** *Mus musculus* screens of [BioGRID ORCS](https://orcs.thebiogrid.org/) release 2.0.19 and
 gene dependency data from **DepMap 26Q3**.
