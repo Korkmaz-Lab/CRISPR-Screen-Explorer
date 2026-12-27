@@ -421,7 +421,8 @@ app_citation <- function(path = "CITATION.cff", wording = load_wording()) {
   w <- .wtext(wording); cff <- yaml::read_yaml(path)
   initials <- function(g) paste(substr(strsplit(g, " ")[[1]], 1, 1), collapse = "")
   authors <- paste(vapply(cff$authors, function(a) paste(a[["family-names"]], initials(a[["given-names"]])), ""), collapse = ", ")
-  .fill(w("cite_app"), list(authors = authors, title = cff$title, version = cff$version, license = cff$license))
+  cite <- .fill(w("cite_app"), list(authors = authors, title = cff$title, version = cff$version, license = cff$license))
+  if (is.null(cff$doi)) cite else paste(cite, .fill(w("cite_app_doi"), list(doi = cff$doi)))
 }
 
 .ns <- function(n, org) if (org %in% names(n)) as.integer(n[[org]]) else 0L

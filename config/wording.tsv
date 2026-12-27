@@ -2,20 +2,20 @@ key	applies_to	text
 label_depleted	any	depleted
 label_enriched	any	enriched
 label_not_given	any	direction not given
-meaning_depleted	Knockout	Guides for this gene were less common after selection than in the authors’ comparison sample: there were fewer cells with the gene knocked out.
-meaning_depleted	Activation	Guides for this gene were less common after selection than in the authors’ comparison sample: there were fewer cells with the gene turned on (CRISPRa).
-meaning_depleted	Inhibition	Guides for this gene were less common after selection than in the authors’ comparison sample: there were fewer cells with the gene turned down (CRISPRi).
-meaning_enriched	Knockout	Guides for this gene were more common after selection than in the authors’ comparison sample: there were more cells with the gene knocked out.
-meaning_enriched	Activation	Guides for this gene were more common after selection than in the authors’ comparison sample: there were more cells with the gene turned on (CRISPRa).
-meaning_enriched	Inhibition	Guides for this gene were more common after selection than in the authors’ comparison sample: there were more cells with the gene turned down (CRISPRi).
+meaning_depleted	Knockout	Guides for this gene were less abundant after selection than in the authors’ comparison sample: there were fewer cells with the gene knocked out.
+meaning_depleted	Activation	Guides for this gene were less abundant after selection than in the authors’ comparison sample: there were fewer cells with the gene turned on (CRISPRa).
+meaning_depleted	Inhibition	Guides for this gene were less abundant after selection than in the authors’ comparison sample: there were fewer cells with the gene turned down (CRISPRi).
+meaning_enriched	Knockout	Guides for this gene were more abundant after selection than in the authors’ comparison sample: there were more cells with the gene knocked out.
+meaning_enriched	Activation	Guides for this gene were more abundant after selection than in the authors’ comparison sample: there were more cells with the gene turned on (CRISPRa).
+meaning_enriched	Inhibition	Guides for this gene were more abundant after selection than in the authors’ comparison sample: there were more cells with the gene turned down (CRISPRi).
 comparison_known	compared filled	Comparison: {compared} ({reference}).
 comparison_unknown	compared empty, signed score	ORCS does not record what this comparison sample was.
 source_screen_design	screen_design	From the screen design ({negative / positive} selection screen).
 source_tested	tested_on_design_screens	From the sign of {score}. For {score} with {method}, the sign agreed with the screen design in other ORCS screens.
 source_paper	method_or_source_paper, signed score	From the sign of {score}, as defined in {reference}.
 source_paper_pair	method_or_source_paper, paired columns	From whichever of {depletion column} / {enrichment column} is smaller, as defined in {reference}.
-source_assumed	assumed_from_score_type	This screen’s design does not show the direction, so it is read from the sign of {score}: below {mid} = guides became less common (depleted), above {mid} = more common (enriched). This is the usual meaning of such a score, but it is not confirmed for {method}.
-source_assumed_counts	assumed_from_score_type, compared with the design screens	This screen’s design does not show the direction, so it is read from the sign of {score}: below {mid} = guides became less common (depleted), above {mid} = more common (enriched). This is the usual meaning of such a score. We tested it on {tested} ORCS screens with {method} whose design shows the direction: in {agreed} of them, at least 9 in 10 hits had the expected sign.
+source_assumed	assumed_from_score_type	This screen’s design does not show the direction, so it is read from the sign of {score}: below {mid} = guides became less abundant (depleted), above {mid} = more abundant (enriched). This is the usual meaning of such a score, but it is not confirmed for {method}.
+source_assumed_counts	assumed_from_score_type, compared with the design screens	This screen’s design does not show the direction, so it is read from the sign of {score}: below {mid} = guides became less abundant (depleted), above {mid} = more abundant (enriched). This is the usual meaning of such a score. We tested it on {tested} ORCS screens with {method} whose design shows the direction: in {agreed} of them, at least 9 in 10 hits had the expected sign.
 source_not_given_unsigned	not_given, no signed score	Direction not given: the score has no sign.
 source_not_given_unchecked	not_given, signed score	Direction not given: what the sign means for {method} has not been checked.
 note_design_disagrees	design_score_disagrees	More than 1 in 10 of the hits with a {score} value have a sign opposite to the one the screen design implies. The direction shown follows the design; the ORCS screen type may be wrong.
@@ -102,7 +102,7 @@ page_cite	footer link	Citation
 page_close	modal button	Close
 about_orcs	about the data	Screens and hit calls come from BioGRID ORCS release {release}: all {n} Homo sapiens and Mus musculus screens ({h} Homo sapiens, {m} Mus musculus), as published by the authors and curated by BioGRID. The two species are kept apart: the switch at the top of the page shows one species at a time, and a gene is counted only in screens of its own species.
 about_depmap	about the data	DepMap context comes from DepMap {depmap}: CRISPR gene effects, dependency probabilities and the common-essential gene list. Common-essential genes can be hidden in every Homo sapiens screen. The DepMap tab shows the searched gene across the cell lines that have an ORCS screen, and marks the screen’s own cell line when it matches a DepMap model.
-about_labels	about the data	Direction of a hit: “{dep}” (guides less common after selection than in the authors’ comparison sample), “{enr}” (more common), or “{ng}” (ORCS does not give enough to tell). For each screen the app says where the direction comes from.
+about_labels	about the data	Direction of a hit: “{dep}” (guides less abundant after selection than in the authors’ comparison sample), “{enr}” (more abundant), or “{ng}” (ORCS does not give enough to tell). For each screen the app says where the direction comes from.
 about_names	about the data	Method and score names (for example “MaGeCK Score”) are shown as ORCS lists them.
 about_controls	about the data	Some screens list control guides as if they were genes (non-targeting guides, negative controls, guides that cut a site with no gene, reporter genes). The app recognises them by their names in ORCS, from a reviewed list of naming conventions, and by the gene IDs of two safe-harbour sites (AAVS1, Rosa26). They are left out of tables, plots and counts, and each screen’s summary says how many there were. A control guide that ORCS lists under a real gene’s name or ID cannot be told apart from that gene.
 about_independent	about	CRISPR Screen Explorer is an independent tool. It is not affiliated with or endorsed by BioGRID, BioGRID ORCS or DepMap.
@@ -113,6 +113,7 @@ about_orcs_terms	about	ORCS data are freely available and provided without any w
 about_depmap_terms	about	DepMap data are released under CC BY 4.0, which requires crediting them (see Citation).
 cite_app_label	how to cite	CRISPR Screen Explorer
 cite_app	how to cite	{authors}. {title}, version {version}. Software, {license}.
+cite_app_doi	how to cite, after cite_app when the version has a DOI	doi:{doi}
 about_upload	about the data	Uploaded files are checked, read into memory for this browser session only and deleted from the server as soon as they are read.
 about_version	about the data	CRISPR Screen Explorer version {version}; app data built {built}.
 about_contact	about the data	Contact: {contact}
@@ -143,8 +144,8 @@ cite_depmap	how to cite	DepMap, Broad (2026). DepMap Public 26Q3. Dataset. depma
 cite_orcs_label	how to cite	BioGRID ORCS
 cite_depmap_label	how to cite	DepMap
 page_summary_heading	screen view	Screen summary
-meaning_depleted	other library	Guides for this gene were less common after selection than in the authors’ comparison sample.
-meaning_enriched	other library	Guides for this gene were more common after selection than in the authors’ comparison sample.
+meaning_depleted	other library	Guides for this gene were less abundant after selection than in the authors’ comparison sample.
+meaning_enriched	other library	Guides for this gene were more abundant after selection than in the authors’ comparison sample.
 plot_rank_tab	plots box tab	Rank plot
 rank_reason_signed	rank plot caption	Genes ranked by {score}, the screen’s signed score.
 rank_reason_rule	rank plot caption	Genes ranked by {score}, the score in the authors’ hit rule.
@@ -168,8 +169,8 @@ plot_volcano_tab	plots box tab	Volcano plot
 volcano_hits_only	volcano plot	This screen published scores only for its {count}. Significant genes alone have no background of unchanged genes to compare with, so no volcano plot is drawn. Its hits are in the gene table below.
 volcano_no_effect	volcano plot	This screen has no signed score (one whose sign gives the direction), so there is no volcano plot. The rank plot shows its scores.
 volcano_effect_unusable	volcano plot	This screen’s {score} column holds only values between 0 and 1, so its sign cannot show a direction and there is no volcano plot. The rank plot shows its scores.
-volcano_shade_depleted	volcano plot caption	Shaded: right of x = {x0}. This negative-selection screen looks only for genes that become less common; that side is shown for context.
-volcano_shade_enriched	volcano plot caption	Shaded: left of x = {x0}. This positive-selection screen looks only for genes that become more common; that side is shown for context.
+volcano_shade_depleted	volcano plot caption	Shaded: right of x = {x0}. This negative-selection screen looks only for genes whose guides become less abundant; that side is shown for context.
+volcano_shade_enriched	volcano plot caption	Shaded: left of x = {x0}. This positive-selection screen looks only for genes whose guides become more abundant; that side is shown for context.
 volcano_shade_hits	volcano plot caption	{k} {k|hit lies|hits lie} on the shaded side: {k|its|their} sign disagrees with the screen design.
 volcano_no_sig	volcano plot	This screen has no p-value, FDR or q-value column, so there is no volcano plot. The rank plot shows its scores.
 volcano_x	volcano plot caption	x axis: {score}, the screen’s signed score.
@@ -373,7 +374,7 @@ home_link_title	header, logo and name (tooltip)	Back to the opening page
 col_orcs_screen_id	gene screens table column	ORCS Screen ID
 gene_fact_ce_yes	gene page, summary fact (Homo sapiens)	DepMap common essential: yes
 gene_fact_ce_no	gene page, summary fact (Homo sapiens)	DepMap common essential: no
-gene_fact_depmap_median	gene page, summary fact (Homo sapiens)	DepMap median effect: {median} ({n} cell lines)
+gene_fact_depmap_median	gene page, summary fact (Homo sapiens)	DepMap median effect: {median} ({n} cell lines with an ORCS screen)
 tab_title_screen	browser tab title	Screen {id}
 cross_screen_papers_one_paper	cross-screen, papers (hits from one paper)	These {N} screens all come from one paper; in all, {Q} {Q|paper|papers} tested {symbol}.
 cross_screen_papers_one_hit	cross-screen, papers (one hit)	In all, {Q} {Q|paper|papers} tested {symbol}.
@@ -394,7 +395,7 @@ row_open_screen	screens tables (gene page, browse window), row tooltip	Click to 
 about_h_orcs_diff	about	What differs from BioGRID ORCS
 about_diff_intro	about the data	Scores and hit calls are the authors’ as ORCS publishes them; the app does not recompute or filter them. It differs from ORCS in these ways:
 about_diff_l_direction	about the data	Direction.
-about_diff_direction	about the data	ORCS marks each gene only as a hit or not. The app adds whether a hit was depleted or enriched. It reads this from the screen’s design, from the sign convention in its method’s paper, or from a sign check on screens of known design. Where none of these is available, the direction is assumed from the score’s sign (below 0 = less common). Each screen says which of these was used; the direction is “not given” where none of them settles it.
+about_diff_direction	about the data	ORCS marks each gene only as a hit or not. The app adds whether a hit was depleted or enriched. It reads this from the screen’s design, from the sign convention in its method’s paper, or from a sign check on screens of known design. Where none of these is available, the direction is assumed from the score’s sign (below 0 = less abundant). Each screen says which of these was used; the direction is “not given” where none of them settles it.
 about_diff_l_controls	about the data	Control guides.
 about_diff_l_ids	about the data	Gene IDs.
 about_diff_ids	about the data	ORCS files four genes (HBD, MMD2, TEC, MEMO1) under Entrez records that are not the gene. The app shows them under the gene, and the gene’s page says so.

@@ -34,8 +34,9 @@ Open http://localhost:3838 in a web browser. Stop the application with Ctrl-C.
   seven groups are made for this application from the setup and condition that ORCS gives each screen
   (`config/setup_groups.tsv`). A table of every ORCS screen that lists the gene, with cell line, tissue, setup,
   condition and hit call, can be filtered and downloaded as CSV or Excel; a row opens the screen. For *Homo sapiens*:
-  the gene's fitness effect across knockout fitness screens, its DepMap effect across cell lines, and the genes with
-  the most similar and most opposite DepMap effect profile (Pearson correlation across all 1,361 DepMap cell lines).
+  the gene's fitness effect across knockout fitness screens, its DepMap effect across the cell lines that have an ORCS
+  screen, and the genes with the most similar and most opposite DepMap effects (Pearson correlation across all 1,361
+  DepMap cell lines).
 - **Screen view.** For each screen: cell line, library, screen design, condition, analysis method, hit criteria, and
   the number of depleted and enriched hits. The meaning of "depleted" and "enriched" is stated for each screen, with
   its source: the screen design, the published definition of the scoring method, agreement with other ORCS screens
@@ -70,8 +71,9 @@ DepMap.
   Stark et al. 2006, [doi:10.1093/nar/gkj109](https://doi.org/10.1093/nar/gkj109).
 - DepMap Public 26Q3 (CC BY 4.0): "DepMap, Broad (2026). DepMap Public 26Q3. Dataset. depmap.org".
 
-There is no paper yet. To cite CRISPR Screen Explorer, use [`CITATION.cff`](CITATION.cff) ("Cite this repository" on GitHub). The
-application's Citation window lists all sources and the R packages used.
+There is no paper yet. To cite CRISPR Screen Explorer, use [`CITATION.cff`](CITATION.cff) ("Cite this repository" on GitHub) or
+the Zenodo record of version 0.5.1, [doi:10.5281/zenodo.25688222](https://doi.org/10.5281/zenodo.25688222). The application's
+Citation window lists all sources and the R packages used.
 
 ## Licence
 
