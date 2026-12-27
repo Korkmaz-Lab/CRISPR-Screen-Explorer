@@ -64,6 +64,31 @@ screen_convention <- function(con, meta) {
   }
   text
 }
+.fill_rows <- function(text, values) {
+  n <- if (any(lengths(values) == 0)) 0L else max(lengths(values)); text <- rep(text, n)
+  for (k in names(values)) {
+    v <- rep(values[[k]], length.out = n); ok <- !is.na(v); s <- as.character(v)
+    if (any(grepl(paste0("{", k, "|"), text, fixed = TRUE))) {
+      num <- suppressWarnings(as.numeric(gsub(",", "", s, fixed = TRUE)))
+      for (one in c(TRUE, FALSE)) {
+        i <- which(ok & !is.na(num) & (num == 1) == one)
+        text[i] <- gsub(paste0("\\{", k, "\\|([^|}]*)\\|([^}]*)\\}"), if (one) "\\1" else "\\2", text[i])
+      }
+    }
+    if (k %in% .COUNT_KEYS && is.numeric(v)) {
+      i <- which(ok & v == round(v)); s[i] <- format(v[i], big.mark = ",", scientific = FALSE, trim = TRUE)
+    }
+    same <- unique(text); group <- match(text, same)
+    for (j in seq_along(same)) {
+      part <- strsplit(paste0(same[j], "\r"), paste0("{", k, "}"), fixed = TRUE)[[1]]
+      if (length(part) < 2) next
+      i <- which(group == j); x <- part[1]
+      for (after in part[-1]) x <- paste0(x, s[i], after)
+      x <- substr(x, 1, nchar(x) - 1); x[is.na(s[i])] <- NA; text[i] <- x
+    }
+  }
+  text
+}
 
 load_references <- function(path = "config/direction_references.tsv") {
   fread(path, sep = "\t", quote = "", colClasses = "character", na.strings = "")

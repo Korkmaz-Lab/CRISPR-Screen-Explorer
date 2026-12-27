@@ -110,8 +110,8 @@ table.cse-click-rows tbody tr { cursor: pointer; }
 .cse-home, .cse-home:hover, .cse-home:focus, .cse-home:focus-visible { text-decoration: none !important; }
 .btn.cse-btn-gene { background: #1b7f6b; border-color: #1b7f6b; color: #fff; }
 .btn.cse-btn-gene:hover, .btn.cse-btn-gene:focus-visible { background: #156553; border-color: #156553; color: #fff; }
-.btn.cse-btn-screen { background: #fff; border-color: #6f42c1; color: #6f42c1; }
-.btn.cse-btn-screen:hover, .btn.cse-btn-screen:focus-visible { background: #6f42c1; border-color: #6f42c1; color: #fff; }
+.btn.cse-btn-screen { background: #6f42c1; border-color: #6f42c1; color: #fff; }
+.btn.cse-btn-screen:hover, .btn.cse-btn-screen:focus-visible { background: #59359a; border-color: #59359a; color: #fff; }
 .cse-kind-screen { background: #6f42c1; }
 .cse-path-last { margin-left: auto; font-size: 0.95rem; color: #6f42c1; }
 .cse-pop-wide { --bs-popover-max-width: 460px; }
@@ -123,6 +123,7 @@ table.cse-click-rows tbody tr { cursor: pointer; }
 .cse-sumkey i { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; margin-right: 0.3rem; vertical-align: -1px; }
 .cse-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0; }
 .cse-chip { border: 1px solid #ced4da; border-radius: 1rem; padding: 0.1rem 0.7rem; background: #f8f9fa; font-size: 0.9rem; }
+.cse-chip-ce { background: #4d4d4d; border-color: #4d4d4d; color: #fff; font-weight: 600; }
 .cse-subhead { font-weight: 600; font-size: 1.1rem; border-top: 1px solid #dee2e6; padding-top: 0.6rem; margin: 1rem 0 0.5rem; }
 .bslib-page-sidebar > .navbar { background-color: #1f3a5f !important; }
 .bslib-page-sidebar > .navbar, .bslib-page-sidebar > .navbar a { color: #ffffff !important; }
@@ -834,7 +835,7 @@ cse_server <- function(cfg) function(input, output, session) {
       div(div(class = "cse-hitline", s$line, info),
           div(class = "cse-sumkey", `aria-hidden` = "true", lapply(seq_len(nrow(pt)), function(i)
             span(tags$i(style = paste0("background: ", PLOT_COLOURS[[pt$group[i]]], ";")), pt$label[i], " ", strong(format(pt$n[i], big.mark = ","))))),
-          if (length(s$facts) || human) div(class = "cse-chips", lapply(s$facts, function(f) span(class = "cse-chip", f)), if (human) codep_chip(gid)))),
+          if (length(s$facts) || human) div(class = "cse-chips", lapply(s$facts, function(f) span(class = paste0("cse-chip", if (identical(f, w("gene_fact_ce_yes"))) " cse-chip-ce"), f)), if (human) codep_chip(gid)))),
       if (nrow(rows)) setup_rows_ui(rows))
   }
   setup_rows_ui <- function(rows) {

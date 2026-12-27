@@ -771,10 +771,9 @@ depmap_plot_data <- function(con, gene, screen, wording, essentials = character(
   p[, dependent := !is.na(prob) & prob > 0.5]
   prob_txt <- function(v) ifelse(is.na(v), w("depmap_prob_missing"), format(round(v, 3), nsmall = 3))
   p[, hover := paste0("<b>", cell_line_name, "</b> (", model_id, ")<br>", fifelse(is.na(lineage), "", paste0(lineage, "<br>")),
-                      mapply(function(e, pr, n) paste0(.fill(w("depmap_hover_effect"), list(symbol = sym, effect = e)), "<br>",
-                                                       .fill(w("depmap_hover_prob"), list(prob = pr)), "<br>",
-                                                       .fill(w("depmap_hover_screens"), list(n = n))),
-                             signif(effect, 3), prob_txt(prob), n_screens, USE.NAMES = FALSE))]
+                      .fill_rows(w("depmap_hover_effect"), list(symbol = sym, effect = signif(effect, 3))), "<br>",
+                      .fill_rows(w("depmap_hover_prob"), list(prob = prob_txt(prob))), "<br>",
+                      .fill_rows(w("depmap_hover_screens"), list(n = n_screens)))]
   this_txt <- if (any(p$this)) { e <- p[this == TRUE, effect][1]; others <- p[this == FALSE, effect]
                 paste(c(.fill(w("depmap_this"), list(cell_line = p[this == TRUE, cell_line_name][1], symbol = sym, effect = .num(signif(e, 3)),
                                                      prob = prob_txt(p[this == TRUE, prob][1]))),
@@ -809,7 +808,7 @@ fitness_gene <- function(con, identifier_id, wording, fp, n_human = NULL) {
     return(list(available = FALSE, text = w(if (length(org) && !identical(as.integer(org[1]), 9606L)) "fitness_not_human" else "fitness_not_available")))
   }
   allp <- fs[, .(AUTHOR = sort(AUTHOR, method = "radix")[1], n_all = .N), keyby = .(SOURCE_ID, grp)]
-  pctf <- function(x) .fill(w("fitness_pct_format"), list(x = formatC(100 * x, format = "f", digits = 1)))
+  pctf <- function(x) .fill_rows(w("fitness_pct_format"), list(x = formatC(100 * x, format = "f", digits = 1)))
   rows[, pct := pct / 10000]
   papers <- rows[, .(n_screens = .N, median_pct = stats::median(pct)), by = .(SOURCE_ID, grp)]
   papers <- merge(papers, allp[, .(SOURCE_ID, AUTHOR)], by = "SOURCE_ID")
@@ -825,8 +824,8 @@ fitness_gene <- function(con, identifier_id, wording, fp, n_human = NULL) {
   text <- c(if (!n) .fill(w("fitness_sentence_none"), list(symbol = sym)),
             if (length(not_tested)) paste(w("fitness_not_tested_head"), paste(not_tested, collapse = ", ")))
   pts <- merge(rows, papers[, .(SOURCE_ID, label)], by = "SOURCE_ID")
-  pts[, hover := paste0(.fill(w("fitness_hover"), list(author = AUTHOR, id = screen_id, cell = fifelse(is.na(CELL_LINE), "", CELL_LINE), pct = pctf(pct))),
-                        "<br><i>", w("fitness_hover_click"), "</i>"), by = screen_id]
+  pts[, hover := paste0(.fill_rows(w("fitness_hover"), list(author = AUTHOR, id = screen_id, cell = fifelse(is.na(CELL_LINE), "", CELL_LINE), pct = pctf(pct))),
+                        "<br><i>", w("fitness_hover_click"), "</i>")]
   setorder(pts, screen_id)
   list(available = TRUE, symbol = sym, text = paste(text, collapse = " "), n = n, papers = papers[], points = pts[],
        not_tested = not_tested,
