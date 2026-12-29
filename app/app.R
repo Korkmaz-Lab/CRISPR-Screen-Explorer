@@ -60,10 +60,13 @@ SERVER_UPLOADS <- new.env(parent = emptyenv())
 }
 .server_uploads_total <- function() as.integer(sum(vapply(ls(SERVER_UPLOADS), function(k) get(k, envir = SERVER_UPLOADS), 0L)))
 DT_LEFT <- list(list(className = "dt-left", targets = "_all"))
-ORCS_URL <- "https://orcs.thebiogrid.org"
 
 APP_CSS <- "
 html { font-size: 70%; }
+#shiny-modal .modal-dialog { --bs-modal-margin: 1.5rem; }
+#shiny-modal .modal-lg .modal-body { font-size: 1.2rem; }
+#shiny-modal .modal-lg .modal-body h6 { font-size: 1.3rem; }
+#shiny-modal .btn-close { font-size: 1.3rem; }
 .cse-scroll-box { max-height: 560px; overflow-y: auto; }
 .cse-gene-symbol { font-size: 1.7rem; font-weight: 600; }
 .cse-gene-sub { font-size: 1rem; font-weight: 400; color: #6c757d; }
@@ -574,6 +577,14 @@ cse_ui <- function(cfg) {
   )
 }
 
+cse_window <- function(..., title, size) {
+  m <- modalDialog(..., title = title, size = size, easyClose = TRUE, footer = NULL)
+  q <- htmltools::tagQuery(m)
+  q$find(".modal-dialog")$addClass("modal-dialog-centered modal-dialog-scrollable")
+  q$find(".modal-header")$append(tags$button(type = "button", class = "btn-close", `data-bs-dismiss` = "modal", `aria-label` = w("page_close"), title = w("page_close")))
+  q$allTags()
+}
+
 cse_server <- function(cfg) function(input, output, session) {
   uploads <- reactiveVal(list())
   upload_dirs <- reactiveVal(character())
@@ -981,8 +992,8 @@ cse_server <- function(cfg) function(input, output, session) {
     if (all(b[[w("col_species")]] %in% vapply(SPECIES, function(o) w(paste0("species_", o)), ""))) b[, (w("col_species")) := NULL]
     b
   })
-  observeEvent(input$browse_screens, showModal(modalDialog(
-    title = .fill(w("browse_heading"), list(n = format(nrow(browse_rows()), big.mark = ","))), easyClose = TRUE, footer = modalButton(w("page_close")), size = "xl",
+  observeEvent(input$browse_screens, showModal(cse_window(
+    title = .fill(w("browse_heading"), list(n = format(nrow(browse_rows()), big.mark = ","))), size = "xl",
     DTOutput("browse_table"))))
   output$browse_table <- renderDT(datatable(browse_rows()[, !"value"], rownames = FALSE, filter = "top", selection = "single",
                                             class = "compact hover cse-click-rows", options = list(pageLength = 15, scrollX = TRUE, columnDefs = DT_LEFT, rowCallback = ROW_TIP)),
@@ -1129,13 +1140,12 @@ cse_server <- function(cfg) function(input, output, session) {
     accordion_panel_open("plots_fold", "plots"); nav_select("plot_tabs", "rank")
     session$sendCustomMessage("cse_scroll", list(id = "plots_fold"))
   })
-  close_btn <- function() modalButton(w("page_close"))
-  observeEvent(input$about, showModal(modalDialog(
-    title = w("page_about"), easyClose = FALSE, footer = close_btn(), size = "l",
+  observeEvent(input$about, showModal(cse_window(
+    title = w("page_about"), size = "l",
     about_content(WORDING, release = REL[["orcs_release"]], n_screens = N_BY_ORG, depmap = cfg$depmap,
                   app_params = P$app, allow_upload = cfg$allow_upload, built = REL[["built"]]))))
-  observeEvent(input$cite, showModal(modalDialog(
-    title = w("page_cite"), easyClose = FALSE, footer = close_btn(), size = "l",
+  observeEvent(input$cite, showModal(cse_window(
+    title = w("page_cite"), size = "l",
     cite_content(WORDING, software_citations(wording = WORDING), app_cite = APP_CITE))))
 
   invisible(list(last_key, tab_title_now, gene_depmap_data, gene_page_table, gene_screens_rows, gene_screens_name, species, link_note, link_done, apply_link, view_query_now, browse_rows, gene_list, list_match, list_ids, current_screen, current_key, current_gene, uploads, upload_dirs, upload_message, screen_options, gene_info_view, rank_data, volcano_data, depmap_data, fitness_data, table_data, download_name, xlsx_name))

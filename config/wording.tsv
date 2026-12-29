@@ -100,21 +100,18 @@ page_gene_not_tested	gene panel	{symbol} has no result in this screen: the scree
 page_about	footer link	About
 page_cite	footer link	Citation
 page_close	modal button	Close
-about_orcs	about the data	Screens and hit calls come from BioGRID ORCS release {release}: all {n} Homo sapiens and Mus musculus screens ({h} Homo sapiens, {m} Mus musculus), as published by the authors and curated by BioGRID. The two species are kept apart: the switch at the top of the page shows one species at a time, and a gene is counted only in screens of its own species.
-about_depmap	about the data	DepMap context comes from DepMap {depmap}: CRISPR gene effects, dependency probabilities and the common-essential gene list. Common-essential genes can be hidden in every Homo sapiens screen. The DepMap tab shows the searched gene across the cell lines that have an ORCS screen, and marks the screen’s own cell line when it matches a DepMap model.
-about_labels	about the data	Direction of a hit: “{dep}” (guides less abundant after selection than in the authors’ comparison sample), “{enr}” (more abundant), or “{ng}” (ORCS does not give enough to tell). For each screen the app says where the direction comes from.
-about_names	about the data	Method and score names (for example “MaGeCK Score”) are shown as ORCS lists them.
-about_controls	about the data	Some screens list control guides as if they were genes (non-targeting guides, negative controls, guides that cut a site with no gene, reporter genes). The app recognises them by their names in ORCS, from a reviewed list of naming conventions, and by the gene IDs of two safe-harbour sites (AAVS1, Rosa26). They are left out of tables, plots and counts, and each screen’s summary says how many there were. A control guide that ORCS lists under a real gene’s name or ID cannot be told apart from that gene.
+about_orcs	about the data	The app holds every Homo sapiens ({h}) and Mus musculus ({m}) screen of BioGRID ORCS {release}, {n} in all. Scores, hit calls and the names of methods and scores are shown as ORCS lists them. ORCS data are freely available and provided without any warranty.
+about_depmap	about the data	Gene effects, dependency probabilities and the list of common-essential genes come from DepMap {depmap} and are shown for Homo sapiens genes only. They are released under CC BY 4.0, so please credit DepMap when you use them (see Citation).
+about_labels	about the data	A hit is “{dep}” when its guides were less abundant after selection than in the authors’ comparison sample, and “{enr}” when they were more abundant.
+about_controls	about the data	Control guides that ORCS lists as genes are left out of tables, plots and counts. They are recognised by a reviewed list of names and by the gene IDs of AAVS1 and Rosa26, and each screen’s summary says how many there were. A control guide listed under a real gene’s name or ID cannot be told apart from that gene.
 about_independent	about	CRISPR Screen Explorer is an independent tool. It is not affiliated with or endorsed by BioGRID, BioGRID ORCS or DepMap.
 about_h_data	about	The data
-about_h_reading	about	Reading the results
+about_h_reading	about	Depleted and enriched hits
 about_h_upload	about	Uploads
-about_orcs_terms	about	ORCS data are freely available and provided without any warranty.
-about_depmap_terms	about	DepMap data are released under CC BY 4.0, which requires crediting them (see Citation).
 cite_app_label	how to cite	CRISPR Screen Explorer
 cite_app	how to cite	{authors}. {title}, version {version}. Software, {license}.
 cite_app_doi	how to cite, after cite_app when the version has a DOI	doi:{doi}
-about_upload	about the data	Uploaded files are checked, read into memory for this browser session only and deleted from the server as soon as they are read.
+about_upload	about the data	Uploaded files are checked and deleted from the server as soon as they are read. Their data are kept only for your browser session.
 about_version	about the data	CRISPR Screen Explorer version {version}; app data built {built}.
 about_contact	about the data	Contact: {contact}
 cite_software	how to cite	Software: R, the R packages the app uses (each with the citation it gives for itself), and the JavaScript libraries used for PDF downloads.
@@ -384,7 +381,6 @@ codep_same	gene page, co-dependency list	Most alike (loss affects the same cell 
 codep_opposite	gene page, co-dependency list	Most opposite
 codep_caption	gene page, co-dependency caption	Pearson’s r of DepMap {depmap} gene effects across all {n} cell lines (genes DepMap measured in fewer lines are not listed): 1 = the same pattern, −1 = the opposite, near 0 = weak. A shared pattern does not prove a shared function.
 codep_side_empty	gene page, co-dependency list	none
-about_codep	about the data	For Homo sapiens genes, the gene page also lists the genes whose DepMap effect across all DepMap cell lines is most similar or most opposite to the gene’s own (co-dependencies, Pearson’s r).
 gene_card_entrez	gene page, gene card heading	Entrez {id}
 codep_chip	gene page, chip that opens the co-dependency lists	Similar genes in DepMap
 gene_notes_label	gene page, info button (screen readers, tooltip)	More about these numbers
@@ -392,17 +388,9 @@ page_gene_heading_screen	screen view, gene box heading	{symbol} · Entrez {id} �
 gene_here_hit	screen view, gene box, first chip	Hit: {value}
 open_gene_page	screen view, gene box, link to the gene page	Open {symbol}’s gene page →
 row_open_screen	screens tables (gene page, browse window), row tooltip	Click to open this screen
-about_h_orcs_diff	about	What differs from BioGRID ORCS
-about_diff_intro	about the data	Scores and hit calls are the authors’ as ORCS publishes them; the app does not recompute or filter them. It differs from ORCS in these ways:
-about_diff_l_direction	about the data	Direction.
-about_diff_direction	about the data	ORCS marks each gene only as a hit or not. The app adds whether a hit was depleted or enriched. It reads this from the screen’s design, from the sign convention in its method’s paper, or from a sign check on screens of known design. Where none of these is available, the direction is assumed from the score’s sign (below 0 = less abundant). Each screen says which of these was used; the direction is “not given” where none of them settles it.
-about_diff_l_controls	about the data	Control guides.
-about_diff_l_ids	about the data	Gene IDs.
-about_diff_ids	about the data	ORCS files four genes (HBD, MMD2, TEC, MEMO1) under Entrez records that are not the gene. The app shows them under the gene, and the gene’s page says so.
-about_diff_l_repeated	about the data	Repeated rows.
-about_diff_repeated	about the data	When a screen lists a gene on more than one row, the gene counts as a hit in that screen if any of its rows is a hit. The gene page says when this happens.
-about_diff_l_added	about the data	Added data.
-about_diff_added	about the data	DepMap gene effects, common-essential genes and co-dependencies come from DepMap; they are not part of ORCS.
+about_h_orcs_diff	about	Other differences from ORCS
+about_diff_direction	about the data	ORCS does not say which of the two a hit was, so the app works it out for each screen. It uses the design of the screen, the paper that defines the score, or a check on screens of known design. If none of these is available, the direction is assumed from the sign of the score. Each screen says which source was used. A hit whose direction cannot be told is marked “{ng}”.
+about_diff_repeated	about the data	On a gene’s page, a screen that lists the gene on several rows is counted once, and as a hit if any of those rows is a hit.
 source_not_given_reviewed	not_given, signed score, reviewed	Direction not given: the sign of {score} was checked, and it does not reliably show depleted or enriched in this screen.
 source_not_given_reviewed_ref	not_given, signed score, reviewed	Direction not given: the sign of {score} was checked, and it does not reliably show depleted or enriched in this screen; see {reference}.
 download_gene_details	plot Download menu, tick box	Add {symbol}’s details

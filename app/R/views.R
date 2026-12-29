@@ -429,21 +429,22 @@ app_citation <- function(path = "CITATION.cff", wording = load_wording()) {
 }
 
 .ns <- function(n, org) if (org %in% names(n)) as.integer(n[[org]]) else 0L
+ORCS_URL <- "https://orcs.thebiogrid.org"; DEPMAP_URL <- "https://depmap.org/portal/"
+.link_text <- function(html, text, url) htmltools::HTML(sub(text, paste0("<a href=\"", url, "\" target=\"_blank\" rel=\"noopener noreferrer\">", text, "</a>"), html, fixed = TRUE))
 about_content <- function(wording, release, n_screens, depmap, app_params, allow_upload, built) {
-  w <- .wtext(wording); h <- htmltools::tags
+  w <- .wtext(wording); h <- htmltools::tags; head <- function(k) h$h6(class = "fw-bold mt-3", w(k))
   htmltools::tagList(
     h$p(w("about_independent")),
-    h$h6(class = "fw-bold mt-3", w("about_h_data")),
-    h$p(.sci(.fill(w("about_orcs"), list(release = release, n = sum(n_screens), h = .ns(n_screens, "9606"), m = .ns(n_screens, "10090"))), wording)), h$p(w("about_orcs_terms")),
-    h$p(.sci(.fill(w("about_depmap"), list(depmap = depmap)), wording)), h$p(.sci(w("about_codep"), wording)), h$p(w("about_depmap_terms")),
-    h$h6(class = "fw-bold mt-3", w("about_h_orcs_diff")),
-    h$p(w("about_diff_intro")),
-    h$ul(lapply(c("direction", "controls", "ids", "repeated", "added"), function(k)
-      h$li(h$strong(w(paste0("about_diff_l_", k))), " ", w(if (k == "controls") "about_controls" else paste0("about_diff_", k))))),
-    h$h6(class = "fw-bold mt-3", w("about_h_reading")),
-    h$p(.fill(w("about_labels"), list(dep = w("label_depleted"), enr = w("label_enriched"), ng = w("label_not_given")))),
-    h$p(w("about_names")),
-    if (allow_upload) htmltools::tagList(h$h6(class = "fw-bold mt-3", w("about_h_upload")), h$p(w("about_upload"))),
+    head("about_h_data"),
+    h$p(.sci(.fill(w("about_orcs"), list(release = release, n = sum(n_screens), h = .ns(n_screens, "9606"), m = .ns(n_screens, "10090"))), wording) |>
+          .link_text(paste("BioGRID ORCS", release), ORCS_URL)),
+    h$p(.sci(.fill(w("about_depmap"), list(depmap = depmap)), wording) |> .link_text(paste("DepMap", depmap), DEPMAP_URL)),
+    head("about_h_reading"),
+    h$p(.fill(w("about_labels"), list(dep = w("label_depleted"), enr = w("label_enriched")))),
+    h$p(.fill(w("about_diff_direction"), list(ng = w("label_not_given")))),
+    head("about_h_orcs_diff"),
+    h$ul(lapply(c("about_controls", "about_diff_repeated"), function(k) h$li(w(k)))),
+    if (allow_upload) htmltools::tagList(head("about_h_upload"), h$p(w("about_upload"))),
     about_people(app_params, wording),
     if (length(app_params$contact) && nzchar(app_params$contact)) h$p(.fill(w("about_contact"), list(contact = app_params$contact))),
     h$p(class = "small text-muted", .fill(w("about_version"), list(version = app_params$version, built = built))))
